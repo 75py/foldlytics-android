@@ -174,14 +174,50 @@ class DiagnosticHistoryControllerTest {
 
     @Test
     fun staleHistoryWhoseReloadFailsSharesNothing() = runBlocking {
+        var loads = 0
+        var stales = 0
         lateinit var controller: DiagnosticHistoryController
-        controller = controller(this, onStale = { controller.onAnalysisReloadFailed() }) {
+        controller = controller(
+            this,
+            onStale = {
+                stales += 1
+                controller.onAnalysisReloadFailed()
+            },
+        ) {
+            loads += 1
             throw StaleDiagnosticHistoryException()
         }
         controller.onAnalysisDisplayed(requestA)
 
         assertNull(controller.withCompleteHistory { "report" })
         assertEquals(DiagnosticHistoryStatus.FAILED, controller.state.status)
+        // The failed replacement waits for an explicit retry instead of loading again.
+        assertEquals(1, loads)
+        assertEquals(1, stales)
+    }
+
+    @Test
+    fun shareWaitingForAStaleReloadStopsWhenTheReloadFails() = runBlocking {
+        var loads = 0
+        var stales = 0
+        val controller = controller(this, onStale = { stales += 1 }) {
+            loads += 1
+            throw StaleDiagnosticHistoryException()
+        }
+        controller.onAnalysisDisplayed(requestA)
+        val share = async(start = CoroutineStart.UNDISPATCHED) {
+            controller.withCompleteHistory { "report" }
+        }
+        yield()
+        assertEquals(1, stales)
+
+        // The owner's reload fails while the share waits for it.
+        controller.onAnalysisReloadFailed()
+
+        assertNull(withTimeout(1_000L) { share.await() })
+        assertEquals(DiagnosticHistoryStatus.FAILED, controller.state.status)
+        assertEquals(1, loads)
+        assertEquals(1, stales)
     }
 
     @Test

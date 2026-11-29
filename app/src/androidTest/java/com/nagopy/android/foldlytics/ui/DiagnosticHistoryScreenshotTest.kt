@@ -67,7 +67,11 @@ class DiagnosticHistoryScreenshotTest {
         )
     }
 
-    /** Before (main): the startup analysis itself read and listed the complete history. */
+    /**
+     * Before (main): the startup analysis itself read and listed the complete history. The
+     * after-ready capture is identical by design: the lazily loaded history restores exactly
+     * the list main showed, so before-main-en.png and after-ready-en.png match byte for byte.
+     */
     @Test
     fun capturesBeforeFullHistoryAnalysis() = capture(
         "before-main",

@@ -288,6 +288,7 @@
     <string name="diagnostic_history_failed">The complete posture history could not be loaded. Try again.</string>
     <string name="diagnostic_history_unavailable">Unavailable</string>
     <string name="action_retry">Retry</string>
+    <string name="diagnostic_report_failed">The diagnostic report could not be prepared. Try again.</string>
     <string name="action_preparing_diagnostic_report">Preparing diagnostic report…</string>
     <string name="diagnostic_history_refreshing">Refreshing. Showing the previous complete history until the new one is ready.</string>
     <string name="value_item_count_refreshing">%1$s (refreshing)</string>

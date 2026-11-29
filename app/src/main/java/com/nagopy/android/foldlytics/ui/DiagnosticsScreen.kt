@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nagopy.android.foldlytics.DiagnosticHistoryStatus
 import com.nagopy.android.foldlytics.MainUiState
 import com.nagopy.android.foldlytics.R
 import com.nagopy.android.foldlytics.labelRes
@@ -41,7 +42,12 @@ internal fun DiagnosticsContent(
     val resources = LocalResources.current
     val analysis = state.analysis
     // The startup analysis keeps only a compact lookback, so load the complete history here.
-    LaunchedEffect(state.diagnosticHistory.generation) { onLoadDiagnosticHistory() }
+    // Only a new, pending generation loads by itself; a failed one waits for an explicit Retry.
+    val historyGeneration = state.diagnosticHistory.generation
+    val historyAwaitsLoad = state.diagnosticHistory.status == DiagnosticHistoryStatus.PENDING
+    LaunchedEffect(historyGeneration, historyAwaitsLoad) {
+        if (historyAwaitsLoad) onLoadDiagnosticHistory()
+    }
     val historyRefreshing = state.isDiagnosticHistoryRefreshing
     // Without a previous complete history to keep showing, wait instead of showing a partial one.
     val historyLoading = state.isDiagnosticHistoryPending && !historyRefreshing

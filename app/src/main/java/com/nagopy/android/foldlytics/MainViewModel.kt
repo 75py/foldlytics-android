@@ -158,7 +158,10 @@ class MainViewModel internal constructor(
         // Stored events changed after the displayed analysis was read; display a fresh one.
         onStale = { analysisRevision.value += 1L },
     )
-    private val reportPreparation = ReportPreparation(viewModelScope)
+    // An unexpected formatting failure must not crash the app; it shows an error and can retry.
+    private val reportPreparation = ReportPreparation(viewModelScope) {
+        showReportError(R.string.diagnostic_report_failed)
+    }
 
     /** A report ready for the share sheet; it stays here until [onReportShared]. */
     val preparedReport: StateFlow<String?> = reportPreparation.prepared
@@ -407,19 +410,19 @@ class MainViewModel internal constructor(
                 resources = getApplication<Application>().resources,
             )
         }
-        if (report == null) {
-            _uiState.update {
-                it.copy(
-                    error = MainUiError(
-                        kind = MainUiErrorKind.ANALYSIS,
-                        message = getApplication<Application>().getString(
-                            R.string.diagnostic_history_failed,
-                        ),
-                    ),
-                )
-            }
-        }
+        if (report == null) showReportError(R.string.diagnostic_history_failed)
         return report
+    }
+
+    private fun showReportError(messageId: Int) {
+        _uiState.update {
+            it.copy(
+                error = MainUiError(
+                    kind = MainUiErrorKind.ANALYSIS,
+                    message = getApplication<Application>().getString(messageId),
+                ),
+            )
+        }
     }
 
     /**

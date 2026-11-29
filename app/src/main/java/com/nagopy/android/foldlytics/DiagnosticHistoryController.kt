@@ -116,8 +116,9 @@ internal class DiagnosticHistoryController(
     /**
      * Runs [block] once the displayed analysis has its complete history, without suspending
      * between the check and [block], so it reads one consistent state. A replaced analysis is
-     * loaded again, and a stale one waits for its reload. Returns null if loading failed or the
-     * analysis kept changing for [maxAttempts] loads. Cancelling the caller cancels the wait but
+     * loaded again, and a stale one waits for its reload. Returns null if loading failed, the
+     * replacement analysis failed to reload, or the analysis kept changing for [maxAttempts]
+     * loads. Cancelling the caller cancels the wait but
      * not a load that the screen may still use.
      */
     suspend fun <T> withCompleteHistory(maxAttempts: Int = 3, block: () -> T): T? {
@@ -142,7 +143,11 @@ internal class DiagnosticHistoryController(
                     generations.first { it != generation }
                 } ?: return null
             }
-            if (state.generation != generation) return@repeat
+            if (state.generation != generation) {
+                // A replacement that already failed waits for an explicit retry, not this share.
+                if (state.status == DiagnosticHistoryStatus.FAILED) return null
+                return@repeat
+            }
             if (outcome != LoadOutcome.READY || state.status != DiagnosticHistoryStatus.READY) {
                 return null
             }

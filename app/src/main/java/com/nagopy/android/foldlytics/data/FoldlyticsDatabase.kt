@@ -1191,6 +1191,11 @@ internal val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+/**
+ * Adds the analysis seed snapshots and the usage-event revision. Released builds stop at
+ * version 5; version 6 changed shape only on this unreleased branch, so its schema (6.json) is
+ * defined by this single migration, and no intermediate 6 is migrated.
+ */
 internal val MIGRATION_5_6 = object : Migration(5, 6) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

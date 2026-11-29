@@ -1,6 +1,12 @@
 package com.nagopy.android.foldlytics
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
@@ -65,5 +71,43 @@ class ReportPreparationTest {
         assertTrue(preparation.start { "retried" })
         yield()
         assertEquals("retried", preparation.prepared.value)
+    }
+
+    @Test
+    fun unexpectedFailureIsReportedAndAllowsARetry() = runBlocking {
+        val failures = mutableListOf<Exception>()
+        val escaped = mutableListOf<Throwable>()
+        // Supervised like viewModelScope, where an escaped failure would crash the app.
+        val scope = CoroutineScope(
+            coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, error -> escaped += error },
+        )
+        val preparation = ReportPreparation(scope) { failures += it }
+
+        assertTrue(preparation.start { throw IllegalStateException("format") })
+        yield()
+
+        assertEquals(listOf("format"), failures.map { it.message })
+        assertTrue(escaped.isEmpty())
+        assertFalse(preparation.preparing.value)
+        assertNull(preparation.prepared.value)
+        assertTrue(preparation.start { "retried" })
+        yield()
+        assertEquals("retried", preparation.prepared.value)
+    }
+
+    @Test
+    fun cancelledPreparationIsNotReportedAsAFailure() = runBlocking {
+        val failures = mutableListOf<Exception>()
+        val scope = CoroutineScope(coroutineContext + SupervisorJob())
+        val preparation = ReportPreparation(scope) { failures += it }
+
+        preparation.start { awaitCancellation() }
+        yield()
+        assertTrue(preparation.preparing.value)
+        scope.coroutineContext[Job]!!.cancelAndJoin()
+
+        assertTrue(failures.isEmpty())
+        assertFalse(preparation.preparing.value)
+        assertNull(preparation.prepared.value)
     }
 }
