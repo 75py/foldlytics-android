@@ -77,6 +77,9 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) {
+            requestAgeSignal(this)
+        }
 
         sensorManager = getSystemService(SensorManager::class.java)
         hingeSensor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

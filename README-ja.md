@@ -107,6 +107,14 @@ Application IDは`com.nagopy.android.foldlytics.debug`、公開版は
 - Room
 - WorkManager
 
+## 年齢シグナル（カリフォルニア州法）
+
+カリフォルニア州の[Digital Age Assurance Act](https://california.public.law/codes/civil_code_section_1798.501)が、2027年1月1日からすべてのアプリ開発者に求めているため、起動時にGoogle Playへ利用者の年齢範囲を問い合わせます。年齢によって動作は変わりません。結果は破棄し、保存も送信もしません。共有が義務の地域でなければ問い合わせず、失敗しても無視します。
+
+- **場所**：`AgeSignal.kt`、`MainActivity.kt`からの呼び出し1か所、依存関係`com.google.android.play:age-signals`。ほかの処理はこれらに依存していません。
+- **見直し**：targetSdkを上げるとき。少なくとも年1回。[対象地域](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections)と[ライブラリの更新履歴](https://developer.android.com/google/play/age-signals/release-notes)を確認します。最終確認：2026-12-29（ライブラリ0.0.6）。
+- **削除**：法律の対象でなくなったら、`AgeSignal.kt`、呼び出し、依存関係、この節を消します。
+
 ## ライセンス
 
 Foldlyticsは[Apache License 2.0](LICENSE)のもとで公開しています。
