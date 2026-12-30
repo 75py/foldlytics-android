@@ -36,7 +36,8 @@ class AcceptanceTest {
     @get:Rule
     val evidence = object : TestWatcher() {
         override fun failed(e: Throwable, description: Description) {
-            screenshot("failed")
+            // Without a screenshot, the rest still says what went wrong.
+            runCatching { screenshot("failed") }
             device.dumpWindowHierarchy(output("screen.xml"))
             output("log.txt").writeText(
                 device.executeShellCommand("logcat -d -s AgeSignal ActivityTaskManager AndroidRuntime"),
@@ -68,7 +69,8 @@ class AcceptanceTest {
         find(By.text("How usage data is handled"))
         screenshot("disclosure")
         find(By.text("Agree and continue")).click()
-        assertTrue("Settings did not open", device.wait(Until.hasObject(By.pkg(SETTINGS).depth(0)), TIMEOUT))
+        find(By.pkg(SETTINGS).text("Permit access to app usage data"))
+        find(By.pkg(SETTINGS).text("Foldlytics"))
         screenshot("settings")
     }
 
@@ -76,13 +78,13 @@ class AcceptanceTest {
     fun showsUsageOnTheCoverAndInnerScreens() {
         allowUsageAccess()
         openApp()
-        find(By.text("Cover"))
+        find(ON_COVER)
         scrollTo("Usage summary")
+        recordUsageOnCover()
         screenshot("cover")
         switchToInnerScreen()
-        screenshot("inner")
-        // The seconds spent on the cover screen above are counted.
         find(By.desc(USED_ON_COVER))
+        screenshot("inner")
     }
 
     @Test
@@ -99,10 +101,8 @@ class AcceptanceTest {
     fun summaryCanBeShared() {
         allowUsageAccess()
         openApp()
-        // There is nothing to share until some usage is recorded.
-        Thread.sleep(USE)
+        recordUsageOnCover() // There is nothing to share before that.
         switchToInnerScreen()
-        find(By.desc(USED_ON_COVER))
         find(By.descStartsWith("Share usage summary")).click()
         find(By.text("Share image"))
         screenshot("preview")
@@ -115,8 +115,7 @@ class AcceptanceTest {
     fun widgetShowsUsageAndOpensTheApp() {
         allowUsageAccess()
         openApp()
-        Thread.sleep(USE)
-        openApp() // Reads the seconds above.
+        recordUsageOnCover()
         device.pressHome()
         appIcon().longClick()
         find(By.text("Widgets")).click()
@@ -158,9 +157,26 @@ class AcceptanceTest {
         find(By.textContains("Activity"))
         screenshot("licenses")
         device.pressBack()
+        catchLinks()
+        openMenu("Privacy policy")
+        assertOpensAddress(PRIVACY_POLICY)
+        screenshot("privacy-policy")
+        device.pressBack()
         openMenu("Save all-time CSV")
-        assertTrue("The file picker did not open", device.wait(Until.gone(By.pkg(APP).depth(0)), TIMEOUT))
+        find(By.pkg(FILE_PICKER).text(Pattern.compile("Foldlytics-.*\\.csv")))
+        find(By.pkg(FILE_PICKER).text(Pattern.compile("save", Pattern.CASE_INSENSITIVE)))
         screenshot("save-csv")
+    }
+
+    /** Uses the app on the cover screen until its summary counts that time. */
+    private fun recordUsageOnCover() {
+        find(ON_COVER)
+        val end = System.currentTimeMillis() + 2 * TIMEOUT
+        do {
+            assertTrue("The usage was not recorded", System.currentTimeMillis() < end)
+            Thread.sleep(USE)
+            openApp() // The app reads the usage again when it opens.
+        } while (!device.wait(Until.hasObject(By.desc(USED_ON_COVER)), SHORT))
     }
 
     /** A foldable's inner screen: over 600 dp wide. */
@@ -168,7 +184,7 @@ class AcceptanceTest {
         device.executeShellCommand("wm size 1840x2208")
         device.executeShellCommand("wm density 420")
         openApp()
-        find(By.text("Inner"))
+        find(ON_INNER)
     }
 
     private fun openMenu(item: String) {
@@ -194,6 +210,15 @@ class AcceptanceTest {
         return find(By.text(text))
     }
 
+    /** Makes [LinkActivity] the browser. Call it before tapping a link. */
+    private fun catchLinks() = device.executeShellCommand(
+        "cmd role add-role-holder android.app.role.BROWSER ${instrumentation.context.packageName}",
+    )
+
+    private fun assertOpensAddress(address: String) {
+        find(By.pkg(instrumentation.context.packageName).text(address))
+    }
+
     private fun find(selector: BySelector): UiObject2 {
         val found = device.wait(Until.findObject(selector), TIMEOUT)
         assertNotNull("Not on the screen: $selector", found)
@@ -203,7 +228,8 @@ class AcceptanceTest {
     private fun screenshot(step: String) {
         device.waitForIdle()
         Thread.sleep(SETTLE) // Rotation, switches and tiles are drawn a little later.
-        device.takeScreenshot(output("%02d-%s.png".format(++shots, step)), 0.5f, 90)
+        val file = output("%02d-%s.png".format(++shots, step))
+        assertTrue("No screenshot: $step", device.takeScreenshot(file, 0.5f, 90) && file.length() > 0)
     }
 
     /** Gradle copies this directory to acceptance/build/outputs. */
@@ -215,10 +241,15 @@ class AcceptanceTest {
     }
 
     private companion object {
+        const val PRIVACY_POLICY = "https://www.nagopy.com/privacy-policy/"
         const val APP = "com.nagopy.android.foldlytics"
         const val WIDGET = "Display usage summary"
         const val SHARE_SHEET = "com.android.intentresolver"
         const val SETTINGS = "com.android.settings"
+        // The state card. The words "Cover" and "Inner" alone are in the summary as well.
+        val ON_COVER: BySelector = By.descStartsWith("Current device state: Using the cover display")
+        val ON_INNER: BySelector = By.descStartsWith("Current device state: Using the inner display")
+        const val FILE_PICKER = "com.google.android.documentsui"
         val USED_ON_COVER: Pattern = Pattern.compile("24 hours: cover (?!0s).*")
         const val USE = 3_000L
         const val SETTLE = 1_500L
