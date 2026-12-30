@@ -96,14 +96,16 @@ use an emulator or a dedicated test device.
 
 ## Acceptance tests
 
-`acceptance/` drives the release build on an emulator with Google Play, the way a person does:
-the usage-access guide, the summary on a cover-sized and an inner-sized screen, the period, sharing,
-the menu and the home screen widget. [GitHub Actions](.github/workflows/acceptance.yml) runs all of them for every pull
+`acceptance/` drives the release build on an emulator of a foldable phone with Google Play, the way a
+person does: the usage-access guide, the summary on both displays, opening and closing the device with
+the uses and apps it records, the app lists, periods and trends, fold detection, CSV and report, sharing,
+the home screen widget, the menu and Japanese. [GitHub Actions](.github/workflows/acceptance.yml) runs all of them for every pull
 request and for `main`. The latest results, with a screenshot of each step, are in the
 [acceptance-results](https://github.com/75py/foldlytics-android/tree/acceptance-results) branch.
 
 If you change a screen or a feature, change its test in the same pull request. Not covered: a real
-hinge, a real age signal response, and the numbers themselves, which the unit tests check.
+device, the background sync every six hours, a real age signal response, and the calculation over long
+periods, which the unit tests check.
 
 ## Project structure
 

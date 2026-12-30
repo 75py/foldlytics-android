@@ -1,6 +1,7 @@
 package com.nagopy.android.foldlytics.acceptance
 
 import android.content.Intent
+import android.graphics.Point
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -11,6 +12,8 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -21,6 +24,8 @@ import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import org.junit.runner.RunWith
 import java.io.File
+import java.net.Socket
+import java.time.LocalDate
 import java.util.regex.Pattern
 import kotlin.math.abs
 
@@ -47,10 +52,10 @@ class AcceptanceTest {
         }
     }
 
-    /** A fresh install without usage access, on a narrow (cover) screen. */
+    /** A fresh install without usage access, on the closed device. */
     @Before
     fun startFresh() {
-        device.wakeUp()
+        fold()
         device.executeShellCommand("logcat -c")
         device.executeShellCommand("pm clear $APP")
         // With the widget on the home screen, Android starts the cleared app again at once. Opening it
@@ -62,8 +67,8 @@ class AcceptanceTest {
 
     @After
     fun cleanUp() {
-        device.executeShellCommand("wm size reset")
-        device.executeShellCommand("wm density reset")
+        fold()
+        device.executeShellCommand("cmd locale set-app-locales $APP --user 0")
     }
 
     @Test
@@ -84,7 +89,7 @@ class AcceptanceTest {
         allowUsageAccess()
         openApp()
         find(ON_COVER)
-        scrollTo("Usage summary")
+        scrollTo(By.text("Usage summary"))
         recordUsageOnCover()
         screenshot("cover")
         switchToInnerScreen()
@@ -93,13 +98,120 @@ class AcceptanceTest {
     }
 
     @Test
-    fun periodCanBeChanged() {
+    fun openingIsCountedWithTheAppsUsed() {
         allowUsageAccess()
         openApp()
-        tap(By.text("24 hours"))
-        tap(By.text("7 days"))
+        openFromHome("Inner-display use per opening")
+        val before = sessionCounts()
+
+        useAppOnInnerScreen()
+        openApp()
+        openFromHome("Inner-display use per opening")
+        val after = sessionCounts()
+        assertEquals("Uses and openings, before: $before", before.map { it + 1 }, after)
+        screenshot("overview")
+        scrollTo(By.desc(Pattern.compile("Started .*$INNER_APP, .*")))
+        screenshot("longest-uses")
+    }
+
+    @Test
+    fun appsAreListedByTheDisplayTheyWereUsedOn() {
+        allowUsageAccess()
+        openApp()
+        useApp(COVER_APP_PACKAGE)
+        useAppOnInnerScreen()
+        openApp()
+        openFromHome("Most-used apps")
+        scrollTo(appCard(COVER_APP))
+        scrollTo(appCard(INNER_APP))
+        screenshot("total")
+
+        scrollUpTo(By.desc("Filter apps by their most-used display")).click()
+        tap(By.descStartsWith("Apps used longer on the inner display"))
+        scrollTo(appCard(INNER_APP))
+        assertFalse("$COVER_APP was used on the cover only", device.hasObject(appCard(COVER_APP)))
+        screenshot("mostly-inner")
+
+        scrollUpTo(By.descStartsWith("Apps used longer on the cover display")).click()
+        scrollTo(appCard(COVER_APP))
+        assertFalse("$INNER_APP was used inside only", device.hasObject(appCard(INNER_APP)))
+        screenshot("mostly-cover")
+    }
+
+    @Test
+    fun periodAndTrendsCanBeChanged() {
+        allowUsageAccess()
+        openApp()
+        recordUsageOnCover()
+        choosePeriod("7 days")
         find(By.textStartsWith("Analyzed range (7 days)"))
         screenshot("7-days")
+        scrollTo(By.text("Full-history change (first 30 vs latest 30)"))
+        screenshot("inner-share-trend")
+        tap(By.desc("Show opens over time"))
+        scrollTo(By.text("Opens per observed day"))
+        screenshot("opens-trend")
+
+        openApp()
+        choosePeriod("Custom")
+        find(By.text("Select analysis period"))
+        screenshot("custom-dialog")
+        tap(By.text("Apply"))
+        find(By.textStartsWith("Analyzed range (Custom)"))
+        screenshot("custom")
+    }
+
+    @Test
+    fun foldDetectionCanBeAdjusted() {
+        allowUsageAccess()
+        openApp()
+        openMenu("Adjust fold detection")
+        find(By.text("Automatic detection"))
+        scrollTo(By.text("Record inner"))
+        tap(By.text("Record cover"))
+        scrollTo(By.text("Saved"))
+        // The device is still closed, so this cannot be the inner display.
+        tap(By.text("Record inner"))
+        scrollTo(By.textStartsWith("The cover and inner measurements are too similar"))
+        screenshot("too-similar")
+
+        unfold()
+        scrollTo(By.text("Record inner")).click()
+        scrollUpTo(By.text("Device-specific saved values"))
+        screenshot("saved")
+        scrollTo(By.text("Clear saved values")).click()
+        scrollUpTo(By.text("Automatic detection"))
+        screenshot("cleared")
+    }
+
+    @Test
+    fun recordsStayWhenUsageAccessIsTakenAway() {
+        allowUsageAccess()
+        openApp()
+        recordUsageOnCover()
+        device.executeShellCommand("appops set $APP GET_USAGE_STATS default")
+        device.executeShellCommand("am force-stop $APP")
+        openApp()
+        find(By.text("Showing saved data. Usage access is required to sync new data."))
+        scrollTo(By.desc(USED_ON_COVER))
+        screenshot("saved-data")
+    }
+
+    @Test
+    fun japaneseIsShown() {
+        device.executeShellCommand("cmd locale set-app-locales $APP --user 0 --locales ja-JP")
+        allowUsageAccess()
+        useAppOnInnerScreen()
+        openApp()
+        find(By.text("対象期間"))
+        screenshot("home")
+        for (detail in listOf("よく使ったアプリ", "開閉ごとの内側画面利用")) {
+            openFromHome(detail)
+            screenshot(if (detail.startsWith("よ")) "app-usage" else "inner-use")
+            device.pressBack()
+        }
+        tap(By.desc("メニューを開く"))
+        screenshot("menu")
     }
 
     @Test
@@ -121,20 +233,10 @@ class AcceptanceTest {
         allowUsageAccess()
         openApp()
         recordUsageOnCover()
-        device.pressHome()
-        appIcon().longClick()
-        tap(By.text("Widgets"))
-        tap(By.text(WIDGET))
-        screenshot("picker")
-        tap(By.text("Add"))
-        device.pressHome()
-        val widget = By.pkg(APP).text(Pattern.compile("\\d+%"))
-        val shown = percent(find(widget).text)
+        placeWidget()
+        val shown = percent(find(WIDGET_SHARE).text)
         screenshot("placed")
-        // The launcher shows a frame for resizing a little later. The first tap would only close it.
-        device.pressHome()
-        device.waitForIdle()
-        tap(widget)
+        tap(WIDGET_SHARE)
         find(By.pkg(APP).text("Analysis period"))
         // Android keeps the usage of the other tests, so the share is not always 0%. It also
         // moves a little while the app is open.
@@ -143,8 +245,55 @@ class AcceptanceTest {
         screenshot("tapped")
     }
 
+    @Test
+    fun widgetCanBeRefreshedAndChanged() {
+        // Placed before the app may read the usage.
+        placeWidget()
+        find(By.pkg(APP).text("Usage access required"))
+        screenshot("no-access")
+        allowUsageAccess()
+        tap(By.pkg(APP).desc("Refresh"))
+        find(WIDGET_SHARE)
+        screenshot("refreshed")
+
+        tap(By.pkg(APP).descStartsWith("Period: 7 days"))
+        find(By.text("Summary widget"))
+        tap(By.pkg(APP).text("Today"))
+        screenshot("configuration")
+        tap(By.text("Save"))
+        find(By.pkg(APP).descStartsWith("Period: Today"))
+        screenshot("today")
+    }
+
     /** The number before the last percent sign. */
     private fun percent(text: String) = text.substringBeforeLast('%').takeLastWhile { it.isDigit() || it == '.' }.toFloat()
+
+    private fun placeWidget() {
+        device.pressHome()
+        // Only one at a time, so that a test looks at its own.
+        device.findObject(By.pkg(APP).desc("Refresh"))?.let { removeWidget(it) }
+        appIcon().longClick()
+        tap(By.text("Widgets"))
+        tap(By.text(WIDGET))
+        screenshot("picker")
+        tap(By.text("Add"))
+        device.pressHome()
+        find(By.pkg(APP).desc("Refresh"))
+        // The launcher shows a frame for resizing a little later. The first tap would only close it.
+        device.waitForIdle()
+        device.pressHome()
+        device.waitForIdle()
+    }
+
+    /** Drags it to "Remove" at the top. */
+    private fun removeWidget(part: UiObject2) {
+        val from = part.visibleCenter
+        device.swipe(
+            arrayOf(from, from, Point(device.displayWidth / 2, device.displayHeight / 12), Point(device.displayWidth / 2, device.displayHeight / 12)),
+            100,
+        )
+        assertTrue("The old widget is still there", device.wait(Until.gone(By.pkg(APP).desc("Refresh")), TIMEOUT))
+    }
 
     /** The app's icon in the launcher's app list. */
     private fun appIcon(): UiObject2 {
@@ -176,10 +325,75 @@ class AcceptanceTest {
         assertOpensAddress(PRIVACY_POLICY)
         screenshot("privacy-policy")
         device.pressBack()
+    }
+
+    @Test
+    fun csvIsSavedAndTheReportCanBeShared() {
+        allowUsageAccess()
+        openApp()
+        recordUsageOnCover()
+        val today = LocalDate.now()
+        val file = "/sdcard/Download/Foldlytics-all-daily-$today.csv"
+        device.executeShellCommand("rm -f $file")
         openMenu("Save all-time CSV")
-        find(By.pkg(FILE_PICKER).text(Pattern.compile("Foldlytics-.*\\.csv")))
-        find(By.pkg(FILE_PICKER).text(Pattern.compile("save", Pattern.CASE_INSENSITIVE)))
+        find(By.pkg(FILE_PICKER).text("Foldlytics-all-daily-$today.csv"))
         screenshot("save-csv")
+        tap(By.pkg(FILE_PICKER).text(Pattern.compile("save", Pattern.CASE_INSENSITIVE)))
+        find(By.pkg(APP).text("Foldlytics"))
+        val csv = waitForFile(file)
+        output("saved.csv.txt").writeText(csv)
+        val header = csv.lines().first().split(",")
+        val row = csv.lines().single { it.startsWith("\"$today\"") }.split(",")
+        assertTrue("No time on the cover: $row", row[header.indexOf("cover_millis")].toLong() > 0)
+
+        openMenu("Share diagnostic report")
+        find(By.pkg(SHARE_SHEET).textContains("Foldlytics diagnostic report"))
+        screenshot("share-report")
+    }
+
+    private fun waitForFile(path: String): String {
+        val end = System.currentTimeMillis() + TIMEOUT
+        do {
+            val content = device.executeShellCommand("cat $path")
+            if (content.lines().size > 1) return content
+            Thread.sleep(POLL)
+        } while (System.currentTimeMillis() < end)
+        throw AssertionError("Not saved: $path")
+    }
+
+    /** The complete uses and the detected openings on the details screen. */
+    private fun sessionCounts(): List<Int> {
+        val text = find(By.textStartsWith("Inner-display uses summarized")).text
+        return Regex("\\d+").findAll(text).map { it.value.toInt() }.toList()
+    }
+
+    private fun appCard(name: String): BySelector = By.desc(Pattern.compile("#\\d+, $name\\. .*"))
+
+    private fun choosePeriod(name: String) {
+        tap(By.descStartsWith("Select analysis period"))
+        tap(By.text(name))
+    }
+
+    private fun openFromHome(title: String) {
+        scrollTo(By.text(title)).click()
+        assertTrue("The details did not open: $title", device.wait(Until.gone(By.text("Foldlytics")), TIMEOUT))
+    }
+
+    /** Longer than any use in the other tests, because the app lists only the three longest. */
+    private fun useAppOnInnerScreen() {
+        unfold()
+        useApp(INNER_APP_PACKAGE, 4 * USE)
+        fold()
+    }
+
+    private fun useApp(name: String, time: Long = 2 * USE) {
+        device.executeShellCommand("pm grant $name android.permission.POST_NOTIFICATIONS")
+        val context = instrumentation.context
+        val intent = context.packageManager.getLaunchIntentForPackage(name)
+        assertNotNull("$name is not installed", intent)
+        context.startActivity(intent!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        assertTrue("$name did not open", device.wait(Until.hasObject(By.pkg(name)), TIMEOUT))
+        Thread.sleep(time)
     }
 
     /** Uses the app on the cover screen until its summary counts that time. */
@@ -193,10 +407,32 @@ class AcceptanceTest {
         } while (!device.wait(Until.hasObject(By.desc(USED_ON_COVER)), SHORT))
     }
 
-    /** A foldable's inner screen: over 600 dp wide. */
+    /** Closes the device with its hinge, so Android switches to the cover display. */
+    private fun fold() = moveHinge("fold") { it < INNER_WIDTH_DP }
+
+    private fun unfold() = moveHinge("unfold") { it >= INNER_WIDTH_DP }
+
+    private fun moveHinge(command: String, expected: (Int) -> Boolean) {
+        val answer = Socket("10.0.2.2", CONSOLE_PORT).use { console ->
+            console.soTimeout = TIMEOUT.toInt()
+            val token = device.executeShellCommand("cat /data/local/tmp/console-token").trim()
+            console.outputStream.write("auth $token\n$command\nquit\n".toByteArray())
+            console.inputStream.bufferedReader().readText()
+        }
+        assertFalse("The emulator did not $command: $answer", "KO" in answer)
+        val end = System.currentTimeMillis() + TIMEOUT
+        while (!expected(device.displaySizeDp.x)) {
+            assertTrue("The display did not change after $command: ${device.displaySizeDp}", System.currentTimeMillis() < end)
+            Thread.sleep(POLL)
+        }
+        // Closing can turn the screen off.
+        device.wakeUp()
+        device.executeShellCommand("wm dismiss-keyguard")
+        device.waitForIdle()
+    }
+
     private fun switchToInnerScreen() {
-        device.executeShellCommand("wm size 1840x2208")
-        device.executeShellCommand("wm density 420")
+        unfold()
         openApp()
         find(ON_INNER)
     }
@@ -215,13 +451,16 @@ class AcceptanceTest {
         find(By.pkg(APP).text("Foldlytics"))
     }
 
-    private fun scrollTo(text: String): UiObject2 {
-        if (!device.hasObject(By.text(text))) {
+    private fun scrollTo(selector: BySelector) = scroll(selector, Direction.DOWN)
+
+    private fun scrollUpTo(selector: BySelector) = scroll(selector, Direction.UP)
+
+    private fun scroll(selector: BySelector, direction: Direction): UiObject2 {
+        if (!device.wait(Until.hasObject(selector), SHORT)) {
             // Nothing scrolls when everything fits on the screen.
-            device.wait(Until.findObject(By.pkg(APP).scrollable(true)), SHORT)
-                ?.scrollUntil(Direction.DOWN, Until.hasObject(By.text(text)))
+            device.findObject(By.pkg(APP).scrollable(true))?.scrollUntil(direction, Until.hasObject(selector))
         }
-        return find(By.text(text))
+        return find(selector)
     }
 
     /** Makes [LinkActivity] the browser. Call it before tapping a link. */
@@ -277,7 +516,16 @@ class AcceptanceTest {
         val ON_INNER: BySelector = By.descStartsWith("Current device state: Using the inner display")
         const val FILE_PICKER = "com.google.android.documentsui"
         val USED_ON_COVER: Pattern = Pattern.compile("24 hours: cover (?!0s).*")
+        // Apps of the emulator image that no other test opens, so each one is used on one display only.
+        const val COVER_APP = "Clock"
+        const val COVER_APP_PACKAGE = "com.google.android.deskclock"
+        const val INNER_APP = "Contacts"
+        const val INNER_APP_PACKAGE = "com.google.android.contacts"
+        val WIDGET_SHARE: BySelector = By.pkg(APP).text(Pattern.compile("\\d+%"))
         const val USE = 3_000L
+        const val POLL = 500L
+        const val INNER_WIDTH_DP = 600
+        const val CONSOLE_PORT = 5554
         const val SETTLE = 1_500L
         const val SHORT = 3_000L
         const val TIMEOUT = 20_000L

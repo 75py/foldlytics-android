@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts an emulator with Google Play, runs the given command and stops the emulator.
+# Starts an emulator of a foldable phone with Google Play, runs the given command and stops the emulator.
 # Usage: run-on-emulator.sh <command...>   (needs ANDROID_HOME and KVM)
 set -euo pipefail
 
@@ -11,7 +11,7 @@ export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 
 yes | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null || true
-echo no | "$tools/avdmanager" create avd --force --name acceptance --package "$image" --device pixel_7
+echo no | "$tools/avdmanager" create avd --force --name acceptance --package "$image" --device pixel_9_pro_fold
 # Create the key before the emulator starts. When both create one at the same moment, the emulator
 # trusts the wrong key and stays "unauthorized".
 [ -f "$HOME/.android/adbkey" ] || "$adb" keygen "$HOME/.android/adbkey"
@@ -35,6 +35,9 @@ fi
 sleep 20
 "$adb" wait-for-device shell 'while ! service check package | grep -q ": found"; do sleep 2; done'
 "$adb" logcat -b crash -d | tail -40
+# The tests fold the device through the emulator's console, which asks for this token.
+"$adb" push "$HOME/.emulator_console_auth_token" /data/local/tmp/console-token
+"$adb" shell chmod 644 /data/local/tmp/console-token
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
   "$adb" shell settings put global "$scale" 0
 done
