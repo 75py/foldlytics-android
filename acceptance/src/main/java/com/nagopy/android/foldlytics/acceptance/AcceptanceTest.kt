@@ -128,6 +128,9 @@ class AcceptanceTest {
         val widget = By.pkg(APP).text(Pattern.compile("0(\\.0)?%"))
         find(widget)
         screenshot("placed")
+        // The launcher shows a frame for resizing a little later. The first tap would only close it.
+        device.pressHome()
+        device.waitForIdle()
         tap(widget)
         find(By.pkg(APP).text("Analysis period"))
         screenshot("tapped")
