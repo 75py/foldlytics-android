@@ -2,9 +2,11 @@
     <!-- To reach the console of the emulator, which folds the device. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- To find the launcher icon of the app under test. -->
+    <!-- To open the app under test and the apps whose use it should record. -->
     <queries>
         <package android:name="com.nagopy.android.foldlytics" />
+        <package android:name="com.google.android.contacts" />
+        <package android:name="com.google.android.deskclock" />
     </queries>
 
     <application>

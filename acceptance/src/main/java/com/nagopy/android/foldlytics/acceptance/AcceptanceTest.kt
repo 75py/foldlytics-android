@@ -251,6 +251,8 @@ class AcceptanceTest {
         find(By.pkg(APP).text("Usage access required"))
         screenshot("no-access")
         allowUsageAccess()
+        useApp(COVER_APP_PACKAGE)
+        device.pressHome()
         tap(By.pkg(APP).desc("Refresh"))
         find(WIDGET_SHARE)
         screenshot("refreshed")
