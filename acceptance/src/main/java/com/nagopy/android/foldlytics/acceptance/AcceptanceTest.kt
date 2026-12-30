@@ -317,6 +317,10 @@ class AcceptanceTest {
         device.executeShellCommand("pm clear com.google.android.apps.nexuslauncher")
         device.pressHome()
         appIcon().longClick()
+        if (!device.wait(Until.hasObject(By.text("Widgets")), SHORT)) {
+            // The launcher sometimes misses the first one, like a press that was too short.
+            appIcon().longClick()
+        }
         tap(By.text("Widgets"))
         tap(By.text(WIDGET))
         screenshot("picker")
