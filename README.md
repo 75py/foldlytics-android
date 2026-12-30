@@ -94,6 +94,17 @@ The debug APK is generated at
 Do not run it on a device that contains Foldlytics history you want to keep;
 use an emulator or a dedicated test device.
 
+## Acceptance tests
+
+`acceptance/` drives the release build on an emulator with Google Play, the way a person does:
+the usage-access guide, the summary on a cover-sized and an inner-sized screen, the period, sharing
+and the menu. [GitHub Actions](.github/workflows/acceptance.yml) runs all of them for every pull
+request and for `main`. The latest results, with a screenshot of each step, are in the
+[acceptance-results](https://github.com/75py/foldlytics-android/tree/acceptance-results) branch.
+
+If you change a screen or a feature, change its test in the same pull request. Not covered: a real
+hinge, a real age signal response, and the numbers themselves, which the unit tests check.
+
 ## Project structure
 
 - `app/src/main/java/com/nagopy/android/foldlytics/`: activity, application,
