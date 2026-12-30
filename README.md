@@ -103,6 +103,10 @@ the home screen widget, the menu, Japanese, and rotation and a change of the lan
 request and for `main`. The latest results, with a screenshot of each step, are in the
 [acceptance-results](https://github.com/75py/foldlytics-android/tree/acceptance-results) branch.
 
+The main tests, marked with `@OldestAndroid`, also run on Android 10, for `main` and when the tests
+change ([workflow](.github/workflows/acceptance-oldest.yml),
+[results](https://github.com/75py/foldlytics-android/tree/acceptance-results-oldest)).
+
 [CHECKLIST.md](acceptance/CHECKLIST.md) (in Japanese) lists what the app should do and which test
 checks it. The results page shows it with the results, and which screens changed since the last
 passing run on `main`. A change on a screen does not fail the run.
