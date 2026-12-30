@@ -97,8 +97,8 @@ use an emulator or a dedicated test device.
 ## Acceptance tests
 
 `acceptance/` drives the release build on an emulator with Google Play, the way a person does:
-the usage-access guide, the summary on a cover-sized and an inner-sized screen, the period, sharing
-and the menu. [GitHub Actions](.github/workflows/acceptance.yml) runs all of them for every pull
+the usage-access guide, the summary on a cover-sized and an inner-sized screen, the period, sharing,
+the menu and the home screen widget. [GitHub Actions](.github/workflows/acceptance.yml) runs all of them for every pull
 request and for `main`. The latest results, with a screenshot of each step, are in the
 [acceptance-results](https://github.com/75py/foldlytics-android/tree/acceptance-results) branch.
 

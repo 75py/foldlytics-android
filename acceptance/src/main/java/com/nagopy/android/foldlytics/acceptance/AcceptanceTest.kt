@@ -112,6 +112,39 @@ class AcceptanceTest {
     }
 
     @Test
+    fun widgetShowsUsageAndOpensTheApp() {
+        allowUsageAccess()
+        openApp()
+        Thread.sleep(USE)
+        openApp() // Reads the seconds above.
+        device.pressHome()
+        appIcon().longClick()
+        find(By.text("Widgets")).click()
+        find(By.text(WIDGET)).click()
+        screenshot("picker")
+        find(By.text("Add")).click()
+        device.pressHome()
+        // All usage so far was on the cover screen.
+        val widget = By.pkg(APP).text(Pattern.compile("0(\\.0)?%"))
+        find(widget)
+        screenshot("placed")
+        find(widget).click()
+        find(By.pkg(APP).text("Analysis period"))
+        screenshot("tapped")
+    }
+
+    /** The app's icon in the launcher's app list. */
+    private fun appIcon(): UiObject2 {
+        device.waitForIdle()
+        device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 8, 20)
+        val icon = By.text("Foldlytics").clickable(true)
+        if (!device.wait(Until.hasObject(icon), SHORT)) {
+            device.findObject(By.scrollable(true))?.scrollUntil(Direction.DOWN, Until.hasObject(icon))
+        }
+        return find(icon)
+    }
+
+    @Test
     fun menuScreensOpen() {
         allowUsageAccess()
         openApp()
@@ -183,6 +216,7 @@ class AcceptanceTest {
 
     private companion object {
         const val APP = "com.nagopy.android.foldlytics"
+        const val WIDGET = "Display usage summary"
         const val SHARE_SHEET = "com.android.intentresolver"
         const val SETTINGS = "com.android.settings"
         val USED_ON_COVER: Pattern = Pattern.compile("24 hours: cover (?!0s).*")
