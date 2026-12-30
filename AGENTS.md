@@ -31,6 +31,8 @@ Tests use JUnit 4 and should use behavior-focused names such as `excludesScreenO
 
 Git history is unavailable in this checkout, so use short, imperative commit subjects and keep each commit focused. PRs should explain behavior changes, list verification commands, link relevant issues, and include before/after screenshots for Compose UI changes. Call out any device-only checks that remain unverified.
 
+Every PR that raises `versionCode` must add the Google Play release notes for that version to `metadata/ja-JP/changelogs/<versionCode>.txt` and `metadata/en-US/changelogs/<versionCode>.txt`, up to 500 characters each. They are sent to Google Play with the release.
+
 ## Security & Privacy
 
 Usage-event data is sensitive and is intentionally processed on-device without network permission. Do not add telemetry, networking, exported components, or broader permissions without explicit review. Never commit `local.properties`, device reports, or user-derived usage data.
