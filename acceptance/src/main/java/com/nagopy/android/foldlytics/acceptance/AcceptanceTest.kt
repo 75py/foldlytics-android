@@ -61,7 +61,7 @@ class AcceptanceTest {
         // during that start once ended in Android killing the process.
         device.executeShellCommand("am force-stop $APP")
         device.executeShellCommand("appops set $APP GET_USAGE_STATS default")
-        device.pressHome()
+        goHome()
     }
 
     @After
@@ -257,7 +257,7 @@ class AcceptanceTest {
         tap(By.pkg(APP).desc("Refresh"))
         assertTrue("Nothing was read", device.wait(Until.gone(By.pkg(APP).text("Usage access required")), TIMEOUT))
         useApp(COVER_APP_PACKAGE)
-        device.pressHome()
+        goHome()
         tap(By.pkg(APP).desc("Refresh"))
         find(WIDGET_SHARE)
         screenshot("refreshed")
@@ -269,6 +269,12 @@ class AcceptanceTest {
         tap(By.text("Save"))
         find(By.pkg(APP).descStartsWith("Period: Today"))
         screenshot("today")
+    }
+
+    /** The home key works a little later and could then close the app that a test has just opened. */
+    private fun goHome() {
+        device.executeShellCommand("cmd statusbar collapse")
+        device.executeShellCommand("am start -W -a android.intent.action.MAIN -c android.intent.category.HOME")
     }
 
     /** The number before the last percent sign. */
