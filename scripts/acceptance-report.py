@@ -7,7 +7,8 @@ Fails unless every @Test in the acceptance folder ran and passed. Gradle alone i
 reports success when the app could not even be installed.
 
 The folder gets README.md (results and screenshots), the screenshots and, for each failed test,
-what was on the screen (.xml) and the device log (.txt).
+what was on the screen (.xml) and the device log (.txt). Only README.md and the screenshots are for
+the acceptance-results branch.
 """
 import collections
 import os
@@ -48,9 +49,11 @@ for xml in sorted(outputs.rglob("TEST-*.xml")):
             if file.suffix == ".png":
                 lines.append(f'<img src="{file.name}" width="260" title="{file.stem}">')
             else:
-                lines.append(f"\n[{file.name}]({file.name})\n")
-                if file.suffix == ".txt":
-                    print(f"{file.name}:\n{file.read_text(errors='replace')[-4000:]}\n")
+                lines.append(f"\n{file.name} is in the artifact of the run.\n")
+                text = file.read_text(errors="replace")
+                if file.suffix == ".xml":
+                    text = "\n".join(re.findall(r' text="([^"]+)"', text))
+                print(f"{file.name}:\n{text[-4000:]}\n")
         sections += lines + [""]
 
 problems += [f"{name} did not run and pass exactly once." for name in expected | ran if not ran[name] == passed[name] == expected[name]]

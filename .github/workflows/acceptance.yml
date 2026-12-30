@@ -95,6 +95,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Device logs, screen contents and the exported CSV stay in the artifact of the run.
+          find . -type f ! -name README.md ! -name '*.png' -delete
           git init -q -b acceptance-results
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
