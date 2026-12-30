@@ -418,7 +418,9 @@ class AcceptanceTest {
     }
 
     private fun openFromHome(title: String) {
-        scrollTo(By.text(title)).click()
+        scrollTo(By.text(title))
+        device.waitForIdle() // A tap while the list still moves only stops it.
+        tap(By.text(title))
         assertTrue("The details did not open: $title", device.wait(Until.gone(By.text("Foldlytics")), TIMEOUT))
     }
 
@@ -434,8 +436,13 @@ class AcceptanceTest {
         val context = instrumentation.context
         val intent = context.packageManager.getLaunchIntentForPackage(name)
         assertNotNull("$name is not installed", intent)
-        context.startActivity(intent!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        assertTrue("$name did not open", device.wait(Until.hasObject(By.pkg(name)), TIMEOUT))
+        intent!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        // Right after the display changed, Android sometimes does not show the other app.
+        val opened = (1..3).any {
+            context.startActivity(intent)
+            device.wait(Until.hasObject(By.pkg(name)), TIMEOUT / 2)
+        }
+        assertTrue("$name did not open", opened)
         Thread.sleep(time)
     }
 
