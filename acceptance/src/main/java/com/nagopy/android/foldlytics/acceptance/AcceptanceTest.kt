@@ -1,6 +1,7 @@
 package com.nagopy.android.foldlytics.acceptance
 
 import android.content.Intent
+import android.os.LocaleList
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -10,6 +11,11 @@ import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import java.io.File
+import java.net.Socket
+import java.time.LocalDate
+import java.util.regex.Pattern
+import kotlin.math.abs
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,11 +28,6 @@ import org.junit.rules.TestName
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import org.junit.runner.RunWith
-import java.io.File
-import java.net.Socket
-import java.time.LocalDate
-import java.util.regex.Pattern
-import kotlin.math.abs
 
 /** One test per thing a person can do with the app. Every step leaves a screenshot. */
 @RunWith(AndroidJUnit4::class)
@@ -68,6 +69,9 @@ class AcceptanceTest {
 
     @After
     fun cleanUp() {
+        setLanguage("en-US")
+        device.setOrientationNatural()
+        device.unfreezeRotation()
         fold()
         device.executeShellCommand("cmd locale set-app-locales $APP --user 0")
     }
@@ -271,6 +275,32 @@ class AcceptanceTest {
         tap(By.text("Save"))
         find(By.pkg(APP).descStartsWith("Period: Today"))
         screenshot("today")
+    }
+
+    /** Each of these changes makes Android draw the app again. The person stays on the same screen. */
+    @Test
+    fun screenStaysWhenTheDeviceChanges() {
+        allowUsageAccess()
+        openApp()
+        recordUsageOnCover()
+        choosePeriod("7 days")
+        openFromHome("Most-used apps")
+        val changes = listOf<Pair<String, () -> Unit>>(
+            "unfolded" to { unfold() },
+            "unfolded-landscape" to { device.setOrientationLandscape() },
+            "folded" to {
+                device.setOrientationNatural()
+                fold()
+            },
+            "japanese" to { setLanguage("ja-JP") },
+        )
+        for ((name, change) in changes) {
+            change()
+            val japanese = name == "japanese"
+            find(By.text(if (japanese) "よく使ったアプリ" else "Most-used apps"))
+            find(By.textContains(if (japanese) "7日" else "7 days"))
+            screenshot(name)
+        }
     }
 
     /** The home key works a little later and could then close the app that a test has just opened. */
@@ -496,6 +526,21 @@ class AcceptanceTest {
             }
         }
         find(selector).click()
+    }
+
+    /** Changes the language of the whole device, like a person does in the settings. */
+    private fun setLanguage(tag: String) {
+        val automation = instrumentation.uiAutomation
+        device.executeShellCommand("appops set ${instrumentation.context.packageName} WRITE_SETTINGS allow")
+        automation.adoptShellPermissionIdentity("android.permission.CHANGE_CONFIGURATION", "android.permission.WRITE_SETTINGS")
+        try {
+            Class.forName("com.android.internal.app.LocalePicker")
+                .getMethod("updateLocales", LocaleList::class.java)
+                .invoke(null, LocaleList.forLanguageTags(tag))
+        } finally {
+            automation.dropShellPermissionIdentity()
+        }
+        device.waitForIdle()
     }
 
     private fun find(selector: BySelector): UiObject2 {

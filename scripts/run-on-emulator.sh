@@ -3,6 +3,7 @@
 # Usage: run-on-emulator.sh <command...>   (needs ANDROID_HOME and KVM)
 set -euo pipefail
 
+# The display service of the 36.1 and 37 images crashes over and over with a software GPU.
 image="system-images;android-36;google_apis_playstore;x86_64"
 tools="$ANDROID_HOME/cmdline-tools/latest/bin"
 adb="$ANDROID_HOME/platform-tools/adb"
@@ -65,6 +66,14 @@ sleep 20
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
   "$adb" shell settings put global "$scale" 0
 done
+# The same status bar in every screenshot, so that screenshots of two runs can be compared.
+"$adb" shell settings put global sysui_demo_allowed 1
+for demo in enter "clock -e hhmm 1200" "network -e wifi show -e level 4 -e mobile hide" \
+  "battery -e level 100 -e plugged false" "notifications -e visible false"; do
+  "$adb" shell am broadcast -a com.android.systemui.demo -e command $demo > /dev/null
+done
+# Lets the tests change the language of the device.
+"$adb" shell settings put global hidden_api_policy 1
 if ! "$@"; then
   echo "What crashed on the device:"
   timeout 30 "$adb" logcat -b crash -d | tail -60 || true
