@@ -11,7 +11,7 @@ export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 
 yes | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null || true
-echo no | "$tools/avdmanager" create avd --force --name acceptance --package "$image" --device pixel_9_pro_fold
+echo no | "$tools/avdmanager" create avd --force --name acceptance --package "$image" --device pixel_fold
 # Create the key before the emulator starts. When both create one at the same moment, the emulator
 # trusts the wrong key and stays "unauthorized".
 [ -f "$HOME/.android/adbkey" ] || "$adb" keygen "$HOME/.android/adbkey"
