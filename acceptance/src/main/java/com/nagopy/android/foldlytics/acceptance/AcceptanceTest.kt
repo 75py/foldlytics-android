@@ -107,7 +107,7 @@ class AcceptanceTest {
         find(By.text("Share image"))
         screenshot("preview")
         find(By.text("Share image")).click()
-        assertTrue("The share sheet did not open", device.wait(Until.gone(By.text("Share image")), TIMEOUT))
+        assertTrue("The share sheet did not open", device.wait(Until.hasObject(By.pkg(SHARE_SHEET)), TIMEOUT))
         screenshot("share-sheet")
     }
 
@@ -183,6 +183,7 @@ class AcceptanceTest {
 
     private companion object {
         const val APP = "com.nagopy.android.foldlytics"
+        const val SHARE_SHEET = "com.android.intentresolver"
         const val SETTINGS = "com.android.settings"
         val USED_ON_COVER: Pattern = Pattern.compile("24 hours: cover (?!0s).*")
         const val USE = 3_000L
