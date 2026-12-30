@@ -42,7 +42,7 @@ class AcceptanceTest {
             runCatching { screenshot("failed") }
             device.dumpWindowHierarchy(output("screen.xml"))
             output("log.txt").writeText(
-                device.executeShellCommand("logcat -d -s AgeSignal ActivityTaskManager AndroidRuntime"),
+                device.executeShellCommand("logcat -d -s AgeSignal ActivityManager ActivityTaskManager AndroidRuntime"),
             )
         }
     }
@@ -53,6 +53,9 @@ class AcceptanceTest {
         device.wakeUp()
         device.executeShellCommand("logcat -c")
         device.executeShellCommand("pm clear $APP")
+        // With the widget on the home screen, Android starts the cleared app again at once. Opening it
+        // during that start once ended in Android killing the process.
+        device.executeShellCommand("am force-stop $APP")
         device.executeShellCommand("appops set $APP GET_USAGE_STATS default")
         device.pressHome()
     }
