@@ -62,6 +62,8 @@ class AcceptanceTest {
         device.executeShellCommand("am force-stop $APP")
         device.executeShellCommand("appops set $APP GET_USAGE_STATS default")
         goHome()
+        // One second after clearing, Android kills what is left of the app, even if it was opened again.
+        Thread.sleep(2_000)
     }
 
     @After
