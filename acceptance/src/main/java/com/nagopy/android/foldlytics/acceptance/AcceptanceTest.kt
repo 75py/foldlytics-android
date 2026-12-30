@@ -200,6 +200,8 @@ class AcceptanceTest {
     fun japaneseIsShown() {
         device.executeShellCommand("cmd locale set-app-locales $APP --user 0 --locales ja-JP")
         allowUsageAccess()
+        openApp()
+        find(By.text("対象期間"))
         useAppOnInnerScreen()
         openApp()
         find(By.text("対象期間"))
@@ -251,6 +253,9 @@ class AcceptanceTest {
         find(By.pkg(APP).text("Usage access required"))
         screenshot("no-access")
         allowUsageAccess()
+        // Without a screen lock, Android records no unlocking. So time counts from the first reading on.
+        tap(By.pkg(APP).desc("Refresh"))
+        assertTrue("Nothing was read", device.wait(Until.gone(By.pkg(APP).text("Usage access required")), TIMEOUT))
         useApp(COVER_APP_PACKAGE)
         device.pressHome()
         tap(By.pkg(APP).desc("Refresh"))
