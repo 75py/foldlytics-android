@@ -1,0 +1,16 @@
+# What changes by itself between two runs. The comparison with the screenshots of main ignores it.
+# <screenshot> <left> <top> <right> <bottom>, in points of the picture. "*" stands for any text, and
+# a negative number counts from the right or bottom edge.
+#
+# Icons of the status bar, and the line at the bottom that belongs to Android.
+* -130 24 9999 48
+* 0 -18 9999 9999
+# Home screen: the date, the time of the update, and the apps that the home app suggests.
+widgetCanBeRefreshedAndChanged-0[235] 40 140 400 200
+widgetCanBeRefreshedAndChanged-0[235] 40 680 260 715
+widgetCanBeRefreshedAndChanged-0[235] 0 740 9999 9999
+widgetShowsUsageAndOpensTheApp-02 40 140 400 200
+widgetShowsUsageAndOpensTheApp-02 40 680 260 715
+widgetShowsUsageAndOpensTheApp-02 0 740 9999 9999
+# List of apps: the order of the suggestions.
+*-01-picker 0 0 9999 480
