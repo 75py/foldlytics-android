@@ -14,7 +14,9 @@ yes | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null
 echo no | "$tools/avdmanager" create avd --force --name acceptance --package "$image" --device pixel_7
 # Displays and hinge of a Pixel 9 Pro Fold. The avdmanager of the build machine does not know it.
 config="$ANDROID_AVD_HOME/acceptance.avd/config.ini"
-foldable='hw.lcd.width=2076
+# The emulator adds the cover display only for this device name.
+foldable='hw.device.name=pixel_9_pro_fold
+hw.lcd.width=2076
 hw.lcd.height=2152
 hw.lcd.density=390
 hw.displayRegion.0.1.xOffset=0

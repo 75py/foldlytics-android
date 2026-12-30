@@ -287,11 +287,16 @@ class AcceptanceTest {
 
     /** The app's icon in the launcher's app list. */
     private fun appIcon(): UiObject2 {
-        device.waitForIdle()
-        device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 8, 20)
         val icon = By.text("Foldlytics").clickable(true)
-        if (!device.wait(Until.hasObject(icon), SHORT)) {
+        // Right after it was cleared, the launcher may ignore the first swipe.
+        repeat(3) {
+            device.pressHome()
+            find(By.text("Phone"))
+            device.waitForIdle()
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 8, 20)
+            if (device.wait(Until.hasObject(icon), SHORT)) return find(icon)
             device.findObject(By.scrollable(true))?.scrollUntil(Direction.DOWN, Until.hasObject(icon))
+            if (device.hasObject(icon)) return find(icon)
         }
         return find(icon)
     }
@@ -412,7 +417,11 @@ class AcceptanceTest {
         assertFalse("The emulator did not $command: $answer", "KO" in answer)
         val end = System.currentTimeMillis() + TIMEOUT
         while (!expected(device.displaySizeDp.x)) {
-            assertTrue("The display did not change after $command: ${device.displaySizeDp}", System.currentTimeMillis() < end)
+            assertTrue(
+                "The display did not change after $command: ${device.displaySizeDp}, " +
+                    device.executeShellCommand("cmd device_state state"),
+                System.currentTimeMillis() < end,
+            )
             Thread.sleep(POLL)
         }
         // Closing can turn the screen off.
