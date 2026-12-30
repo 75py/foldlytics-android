@@ -1,7 +1,6 @@
 package com.nagopy.android.foldlytics.acceptance
 
 import android.content.Intent
-import android.graphics.Point
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -269,9 +268,10 @@ class AcceptanceTest {
     private fun percent(text: String) = text.substringBeforeLast('%').takeLastWhile { it.isDigit() || it == '.' }.toFloat()
 
     private fun placeWidget() {
+        // Without the widget of another test.
+        device.executeShellCommand("pm clear com.google.android.apps.nexuslauncher")
         device.pressHome()
-        // Only one at a time, so that a test looks at its own.
-        device.findObject(By.pkg(APP).desc("Refresh"))?.let { removeWidget(it) }
+        find(By.text("Phone"))
         appIcon().longClick()
         tap(By.text("Widgets"))
         tap(By.text(WIDGET))
@@ -283,16 +283,6 @@ class AcceptanceTest {
         device.waitForIdle()
         device.pressHome()
         device.waitForIdle()
-    }
-
-    /** Drags it to "Remove" at the top. */
-    private fun removeWidget(part: UiObject2) {
-        val from = part.visibleCenter
-        device.swipe(
-            arrayOf(from, from, Point(device.displayWidth / 2, device.displayHeight / 12), Point(device.displayWidth / 2, device.displayHeight / 12)),
-            100,
-        )
-        assertTrue("The old widget is still there", device.wait(Until.gone(By.pkg(APP).desc("Refresh")), TIMEOUT))
     }
 
     /** The app's icon in the launcher's app list. */
