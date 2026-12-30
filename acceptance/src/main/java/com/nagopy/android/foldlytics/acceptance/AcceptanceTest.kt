@@ -20,6 +20,7 @@ import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.regex.Pattern
 
 /** One test per thing a person can do with the app. Every step leaves a screenshot. */
 @RunWith(AndroidJUnit4::class)
@@ -78,14 +79,10 @@ class AcceptanceTest {
         find(By.text("Cover"))
         scrollTo("Usage summary")
         screenshot("cover")
-        // A foldable's inner screen: over 600 dp wide.
-        device.executeShellCommand("wm size 1840x2208")
-        device.executeShellCommand("wm density 420")
-        openApp()
-        find(By.text("Inner"))
+        switchToInnerScreen()
         screenshot("inner")
-        scrollTo("Usage summary")
-        screenshot("inner-summary")
+        // The seconds spent on the cover screen above are counted.
+        find(By.desc(USED_ON_COVER))
     }
 
     @Test
@@ -102,7 +99,10 @@ class AcceptanceTest {
     fun summaryCanBeShared() {
         allowUsageAccess()
         openApp()
-        scrollTo("Usage summary")
+        // There is nothing to share until some usage is recorded.
+        Thread.sleep(USE)
+        switchToInnerScreen()
+        find(By.desc(USED_ON_COVER))
         find(By.descStartsWith("Share usage summary")).click()
         find(By.text("Share image"))
         screenshot("preview")
@@ -130,6 +130,14 @@ class AcceptanceTest {
         screenshot("save-csv")
     }
 
+    /** A foldable's inner screen: over 600 dp wide. */
+    private fun switchToInnerScreen() {
+        device.executeShellCommand("wm size 1840x2208")
+        device.executeShellCommand("wm density 420")
+        openApp()
+        find(By.text("Inner"))
+    }
+
     private fun openMenu(item: String) {
         find(By.desc("Open menu")).click()
         find(By.text(item)).click()
@@ -145,7 +153,11 @@ class AcceptanceTest {
     }
 
     private fun scrollTo(text: String): UiObject2 {
-        find(By.pkg(APP).scrollable(true)).scrollUntil(Direction.DOWN, Until.hasObject(By.text(text)))
+        if (!device.hasObject(By.text(text))) {
+            // Nothing scrolls when everything fits on the screen.
+            device.wait(Until.findObject(By.pkg(APP).scrollable(true)), SHORT)
+                ?.scrollUntil(Direction.DOWN, Until.hasObject(By.text(text)))
+        }
         return find(By.text(text))
     }
 
@@ -157,6 +169,7 @@ class AcceptanceTest {
 
     private fun screenshot(step: String) {
         device.waitForIdle()
+        Thread.sleep(SETTLE) // Rotation, switches and tiles are drawn a little later.
         device.takeScreenshot(output("%02d-%s.png".format(++shots, step)), 0.5f, 90)
     }
 
@@ -171,6 +184,10 @@ class AcceptanceTest {
     private companion object {
         const val APP = "com.nagopy.android.foldlytics"
         const val SETTINGS = "com.android.settings"
+        val USED_ON_COVER: Pattern = Pattern.compile("24 hours: cover (?!0s).*")
+        const val USE = 3_000L
+        const val SETTLE = 1_500L
+        const val SHORT = 3_000L
         const val TIMEOUT = 20_000L
     }
 }
