@@ -11,7 +11,29 @@ export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 
 yes | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null || true
-echo no | "$tools/avdmanager" create avd --force --name acceptance --package "$image" --device pixel_fold
+echo no | "$tools/avdmanager" create avd --force --name acceptance --package "$image" --device pixel_7
+# Displays and hinge of a Pixel 9 Pro Fold. The avdmanager of the build machine does not know it.
+config="$ANDROID_AVD_HOME/acceptance.avd/config.ini"
+foldable='hw.lcd.width=2076
+hw.lcd.height=2152
+hw.lcd.density=390
+hw.displayRegion.0.1.xOffset=0
+hw.displayRegion.0.1.yOffset=0
+hw.displayRegion.0.1.width=1080
+hw.displayRegion.0.1.height=2424
+hw.sensor.hinge=yes
+hw.sensor.hinge.count=1
+hw.sensor.hinge.type=1
+hw.sensor.hinge.sub_type=1
+hw.sensor.hinge.ranges=0-180
+hw.sensor.hinge.defaults=180
+hw.sensor.hinge.areas=1038-0-0-2152
+hw.sensor.hinge.fold_to_displayRegion.0.1_at_posture=1
+hw.sensor.hinge_angles_posture_definitions=0-30, 30-150, 150-180
+hw.sensor.posture_list=1, 2, 3'
+grep -vFf <(sed 's/=.*/=/' <<< "$foldable") "$config" > "$config.new" || true
+echo "$foldable" >> "$config.new"
+mv "$config.new" "$config"
 # Create the key before the emulator starts. When both create one at the same moment, the emulator
 # trusts the wrong key and stays "unauthorized".
 [ -f "$HOME/.android/adbkey" ] || "$adb" keygen "$HOME/.android/adbkey"
