@@ -22,6 +22,7 @@ import org.junit.runner.Description
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.regex.Pattern
+import kotlin.math.abs
 
 /** One test per thing a person can do with the app. Every step leaves a screenshot. */
 @RunWith(AndroidJUnit4::class)
@@ -124,17 +125,23 @@ class AcceptanceTest {
         screenshot("picker")
         tap(By.text("Add"))
         device.pressHome()
-        // All usage so far was on the cover screen.
-        val widget = By.pkg(APP).text(Pattern.compile("0(\\.0)?%"))
-        find(widget)
+        val widget = By.pkg(APP).text(Pattern.compile("\\d+%"))
+        val shown = percent(find(widget).text)
         screenshot("placed")
         // The launcher shows a frame for resizing a little later. The first tap would only close it.
         device.pressHome()
         device.waitForIdle()
         tap(widget)
         find(By.pkg(APP).text("Analysis period"))
+        // Android keeps the usage of the other tests, so the share is not always 0%. It also
+        // moves a little while the app is open.
+        val inApp = percent(find(By.desc(Pattern.compile("7 days: cover .*%"))).contentDescription)
+        assertTrue("The widget showed $shown%, the app $inApp%", abs(shown - inApp) <= 10)
         screenshot("tapped")
     }
+
+    /** The number before the last percent sign. */
+    private fun percent(text: String) = text.substringBeforeLast('%').takeLastWhile { it.isDigit() || it == '.' }.toFloat()
 
     /** The app's icon in the launcher's app list. */
     private fun appIcon(): UiObject2 {
