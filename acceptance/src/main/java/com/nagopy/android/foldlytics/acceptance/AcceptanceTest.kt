@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -65,10 +66,10 @@ class AcceptanceTest {
     fun explainsDataUseBeforeOpeningUsageAccessSettings() {
         openApp()
         find(By.text("Usage access is required"))
-        find(By.text("Review details")).click()
+        tap(By.text("Review details"))
         find(By.text("How usage data is handled"))
         screenshot("disclosure")
-        find(By.text("Agree and continue")).click()
+        tap(By.text("Agree and continue"))
         find(By.pkg(SETTINGS).text("Permit access to app usage data"))
         find(By.pkg(SETTINGS).text("Foldlytics"))
         screenshot("settings")
@@ -91,8 +92,8 @@ class AcceptanceTest {
     fun periodCanBeChanged() {
         allowUsageAccess()
         openApp()
-        find(By.text("24 hours")).click()
-        find(By.text("7 days")).click()
+        tap(By.text("24 hours"))
+        tap(By.text("7 days"))
         find(By.textStartsWith("Analyzed range (7 days)"))
         screenshot("7-days")
     }
@@ -103,10 +104,10 @@ class AcceptanceTest {
         openApp()
         recordUsageOnCover() // There is nothing to share before that.
         switchToInnerScreen()
-        find(By.descStartsWith("Share usage summary")).click()
+        tap(By.descStartsWith("Share usage summary"))
         find(By.text("Share image"))
         screenshot("preview")
-        find(By.text("Share image")).click()
+        tap(By.text("Share image"))
         assertTrue("The share sheet did not open", device.wait(Until.hasObject(By.pkg(SHARE_SHEET)), TIMEOUT))
         screenshot("share-sheet")
     }
@@ -118,16 +119,16 @@ class AcceptanceTest {
         recordUsageOnCover()
         device.pressHome()
         appIcon().longClick()
-        find(By.text("Widgets")).click()
-        find(By.text(WIDGET)).click()
+        tap(By.text("Widgets"))
+        tap(By.text(WIDGET))
         screenshot("picker")
-        find(By.text("Add")).click()
+        tap(By.text("Add"))
         device.pressHome()
         // All usage so far was on the cover screen.
         val widget = By.pkg(APP).text(Pattern.compile("0(\\.0)?%"))
         find(widget)
         screenshot("placed")
-        find(widget).click()
+        tap(widget)
         find(By.pkg(APP).text("Analysis period"))
         screenshot("tapped")
     }
@@ -188,8 +189,8 @@ class AcceptanceTest {
     }
 
     private fun openMenu(item: String) {
-        find(By.desc("Open menu")).click()
-        find(By.text(item)).click()
+        tap(By.desc("Open menu"))
+        tap(By.text(item))
     }
 
     private fun allowUsageAccess() = device.executeShellCommand("appops set $APP GET_USAGE_STATS allow")
@@ -217,6 +218,18 @@ class AcceptanceTest {
 
     private fun assertOpensAddress(address: String) {
         find(By.pkg(instrumentation.context.packageName).text(address))
+    }
+
+    /** Finds it again when the screen was redrawn between finding and tapping. */
+    private fun tap(selector: BySelector) {
+        repeat(3) {
+            try {
+                return find(selector).click()
+            } catch (_: StaleObjectException) {
+                device.waitForIdle()
+            }
+        }
+        find(selector).click()
     }
 
     private fun find(selector: BySelector): UiObject2 {
