@@ -1,0 +1,296 @@
+[
+ {
+  "id": "no-disclosure",
+  "what": "データの扱いを説明せずに、設定画面を開く",
+  "expect": [
+   "explainsDataUseBeforeOpeningUsageAccessSettings"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/ui/FoldlyticsScreen.kt",
+    "onRequestUsageAccess = { showUsageAccessDisclosure = true }",
+    "onRequestUsageAccess = onOpenUsageAccess"
+   ]
+  ]
+ },
+ {
+  "id": "cover-inner-swapped",
+  "what": "外側と内側の画面を取り違える",
+  "expect": [
+   "showsUsageOnTheCoverAndInnerScreens",
+   "appsAreListedByTheDisplayTheyWereUsedOn",
+   "csvIsSavedAndTheReportCanBeShared"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/model/Models.kt",
+    "if (effectiveSmallestScreenWidthDp >= DEFAULT_INNER_MIN_WIDTH_DP)",
+    "if (effectiveSmallestScreenWidthDp < DEFAULT_INNER_MIN_WIDTH_DP)"
+   ]
+  ]
+ },
+ {
+  "id": "openings-not-counted",
+  "what": "開いた回数を数えない",
+  "expect": [
+   "openingIsCountedWithTheAppsUsed"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/data/InnerSessionSummarizer.kt",
+    "detectedOpenCount = detectedOpenCount,\n            completeSessionCount",
+    "detectedOpenCount = 0,\n            completeSessionCount"
+   ]
+  ]
+ },
+ {
+  "id": "session-apps-missing",
+  "what": "開いて使ったアプリの名前が出ない",
+  "expect": [
+   "openingIsCountedWithTheAppsUsed"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/data/InnerSessionSummarizer.kt",
+    "appUsages = boundedApps",
+    "appUsages = emptyList()"
+   ]
+  ]
+ },
+ {
+  "id": "app-filter-inverted",
+  "what": "よく使ったアプリの絞り込みが逆",
+  "expect": [
+   "appsAreListedByTheDisplayTheyWereUsedOn"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/ui/AppUsageRanking.kt",
+    "it.displayMajority() == majority",
+    "it.displayMajority() != majority"
+   ]
+  ]
+ },
+ {
+  "id": "period-ignored",
+  "what": "対象期間を選んでも変わらない",
+  "expect": [
+   "periodAndTrendsCanBeChanged"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/MainViewModel.kt",
+    "        _uiState.update { it.copy(selectedPeriod = period) }\n        selectedPeriod.value = period\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "custom-ignored",
+  "what": "期間を自分で指定しても変わらない",
+  "expect": [
+   "periodAndTrendsCanBeChanged"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/MainViewModel.kt",
+    "        customRange.value = range\n        selectedPeriod.value = AnalysisPeriod.CUSTOM\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "same-posture-accepted",
+  "what": "閉じたまま内側として保存できてしまう",
+  "expect": [
+   "foldDetectionCanBeAdjusted"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/model/Models.kt",
+    "        return if (failure == null) {",
+    "        return if (failure != CalibrationValidationFailure.CONFIGURATION_UNAVAILABLE) {"
+   ]
+  ]
+ },
+ {
+  "id": "clear-does-nothing",
+  "what": "保存した判定を消せない",
+  "expect": [
+   "foldDetectionCanBeAdjusted"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/data/CalibrationStore.kt",
+    "preferences.edit { clear() }",
+    "preferences.edit { }"
+   ]
+  ]
+ },
+ {
+  "id": "saved-data-hidden",
+  "what": "使用状況の許可を外すと、保存した記録も見えない",
+  "expect": [
+   "recordsStayWhenUsageAccessIsTakenAway"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/ui/HomeScreen.kt",
+    "        state.periodSummary?.let { summary ->\n            item {\n                Column",
+    "        state.periodSummary?.takeIf { state.hasUsageAccess }?.let { summary ->\n            item {\n                Column"
+   ]
+  ]
+ },
+ {
+  "id": "japanese-missing",
+  "what": "日本語の文言が抜けて英語になる",
+  "expect": [
+   "japaneseIsShown"
+  ],
+  "edits": [
+   [
+    "app/src/main/res/values-ja/strings.xml",
+    "    <string name=\"home_app_usage_link_title\">よく使ったアプリ</string>\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "share-dead",
+  "what": "「画像を共有」を押しても何も起きない",
+  "expect": [
+   "summaryCanBeShared"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/ui/FoldlyticsScreen.kt",
+    "            onShare = onShareSummary,",
+    "            onShare = { false },"
+   ]
+  ]
+ },
+ {
+  "id": "widget-wrong-share",
+  "what": "ウィジェットが、内側ではなく外側の割合を出す",
+  "expect": [
+   "widgetShowsUsageAndOpensTheApp"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/widget/SummaryWidgetState.kt",
+    "            innerMillis.toFloat() / (innerMillis + coverMillis)",
+    "            coverMillis.toFloat() / (innerMillis + coverMillis)"
+   ]
+  ]
+ },
+ {
+  "id": "widget-dead",
+  "what": "ウィジェットを押してもアプリが開かない",
+  "expect": [
+   "widgetShowsUsageAndOpensTheApp"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/widget/SummaryWidgetRenderer.kt",
+    "        views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, id, open, PENDING_FLAGS))\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "widget-refresh-dead",
+  "what": "ウィジェットの更新ボタンが効かない",
+  "expect": [
+   "widgetCanBeRefreshedAndChanged"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/widget/SummaryWidgetProvider.kt",
+    "            ACTION_REFRESH -> SummaryWidgetUpdater.enqueue(context, sync = true)\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "widget-period-not-saved",
+  "what": "ウィジェットの期間を変えても保存されない",
+  "expect": [
+   "widgetCanBeRefreshedAndChanged"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/widget/SummaryWidgetConfigurationActivity.kt",
+    "                        preferences.setPeriod(id, period)\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "wrong-link",
+  "what": "プライバシーポリシーが違うページを開く",
+  "expect": [
+   "menuScreensOpen"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/MainActivity.kt",
+    "\"https://www.nagopy.com/privacy-policy/\"",
+    "\"https://www.nagopy.com/\""
+   ]
+  ]
+ },
+ {
+  "id": "csv-empty-values",
+  "what": "CSVの外側の時間が、いつも0になる",
+  "expect": [
+   "csvIsSavedAndTheReportCanBeShared"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/data/LongTermCsvWriter.kt",
+    "summary.coverMillis.toString()",
+    "\"0\""
+   ]
+  ]
+ },
+ {
+  "id": "report-not-shared",
+  "what": "診断レポートを共有できない",
+  "expect": [
+   "csvIsSavedAndTheReportCanBeShared"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/MainActivity.kt",
+    "                    onShare = viewModel::prepareReportShare,",
+    "                    onShare = {},"
+   ]
+  ]
+ },
+ {
+  "id": "screen-lost-when-redrawn",
+  "what": "言語などが変わると、最初の画面に戻ってしまう",
+  "expect": [
+   "screenStaysWhenTheDeviceChanges"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/ui/FoldlyticsScreen.kt",
+    "var destination by rememberSaveable {",
+    "var destination by androidx.compose.runtime.remember {"
+   ]
+  ]
+ },
+ {
+  "id": "look-wrong-colors",
+  "what": "【見た目だけ】ウィジェットの円グラフが描かれない",
+  "expect": [],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/widget/SummaryWidgetRenderer.kt",
+    "start, sweep, false, paint)",
+    "start, 0f, false, paint)"
+   ]
+  ]
+ }
+]
