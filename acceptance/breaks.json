@@ -108,8 +108,8 @@
   "edits": [
    [
     "app/src/main/java/com/nagopy/android/foldlytics/model/Models.kt",
-    "        return if (failure == null) {",
-    "        return if (failure != CalibrationValidationFailure.CONFIGURATION_UNAVAILABLE) {"
+    "                !cover.isDistinguishableFrom(inner)\n",
+    "                false\n"
    ]
   ]
  },
