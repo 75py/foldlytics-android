@@ -171,6 +171,9 @@ class MainViewModel internal constructor(
             currentConfiguration = application.resources.configuration.toDisplayConfiguration(),
             calibration = initialCalibration,
             calibrationValidationFailure = initialCalibration.validationFailure,
+            // The first request may have to wait while the widget or the periodic sync rebuilds
+            // the summaries, because that keeps the database busy.
+            isAnalysisLoading = true,
         ).withRecalculatedPosture(),
     )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()

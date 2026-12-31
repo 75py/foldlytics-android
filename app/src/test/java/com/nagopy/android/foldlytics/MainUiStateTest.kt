@@ -4,6 +4,7 @@ import com.nagopy.android.foldlytics.model.AnalysisPeriod
 import com.nagopy.android.foldlytics.model.Calibration
 import com.nagopy.android.foldlytics.model.DisplayConfiguration
 import com.nagopy.android.foldlytics.model.DisplayPosture
+import com.nagopy.android.foldlytics.model.PeriodUsageSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -119,4 +120,29 @@ class MainUiStateTest {
 
         assertEquals(AnalysisPeriod.HOURS_24, state.displayedAnalysisPeriod)
     }
+
+    @Test
+    fun preparesTheFirstResultsUntilTheyAreShown() {
+        val state = MainUiState()
+
+        assertFalse(state.isPreparingFirstResults)
+        assertTrue(state.copy(isLoading = true).isPreparingFirstResults)
+        assertTrue(state.copy(isAnalysisLoading = true).isPreparingFirstResults)
+        assertFalse(
+            state.copy(isLoading = true, isAnalysisLoading = true, periodSummary = summary)
+                .isPreparingFirstResults,
+        )
+    }
+
+    private val summary = PeriodUsageSummary(
+        period = AnalysisPeriod.HOURS_24,
+        rangeStartMillis = 0L,
+        rangeEndMillis = 1L,
+        coverMillis = 1L,
+        innerMillis = 0L,
+        excludedMillis = 0L,
+        openedCount = 0,
+        closedCount = 0,
+        apps = emptyList(),
+    )
 }

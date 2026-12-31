@@ -197,6 +197,8 @@
     <string name="custom_period_too_long">The selected range is %1$s. You can select up to %2$s.</string>
     <string name="custom_period_selected">%1$d-day range selected (up to 3 years)</string>
     <string name="custom_period_dialog_title">Select analysis period</string>
+    <string name="preparing_results_title">Preparing your records</string>
+    <string name="preparing_results_body">This can take a while after an app update or with a long history. Your saved records are kept.</string>
     <string name="record_range_empty">No recorded date range yet</string>
     <string name="record_range">Recorded range: %1$s – %2$s (%3$s)</string>
     <string name="analysis_partial_recording">Recorded range: %1$s (part of the selected period)</string>

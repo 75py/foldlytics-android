@@ -76,6 +76,13 @@ data class MainUiState(
     val displayedAnalysisPeriod: AnalysisPeriod
         get() = analyzedPeriod ?: periodSummary?.period ?: selectedPeriod
 
+    /**
+     * True while the screen has no results yet and is still working on them. After an app update,
+     * every daily summary is rebuilt, which takes a while on a device with a long history.
+     */
+    val isPreparingFirstResults: Boolean
+        get() = periodSummary == null && (isLoading || isAnalysisLoading)
+
     /** Posture events listed and counted by diagnostics and the shared report. */
     val visiblePostureEvents: List<PostureEvent>
         get() = diagnosticHistory.events

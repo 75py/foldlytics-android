@@ -21,6 +21,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DropdownMenu
@@ -48,10 +49,12 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,6 +87,7 @@ internal const val CUSTOM_PERIOD_DIALOG_APPLY_TAG = "custom_period_dialog_apply"
 internal const val ANALYSIS_PERIOD_OPTION_TAG_PREFIX = "analysis_period_option_"
 internal const val HOME_PERMISSION_CARD_TAG = "home_permission_card"
 internal const val LIVE_STATE_CARD_TAG = "live_state_card"
+internal const val PREPARING_CARD_TAG = "preparing_card"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +95,7 @@ internal fun HomeScreen(
     state: MainUiState,
     scaffoldPadding: PaddingValues,
     listState: LazyListState,
+    showPreparingCard: Boolean,
     onRequestUsageAccess: () -> Unit,
     onPeriodChanged: (AnalysisPeriod) -> Unit,
     onCustomPeriodChanged: (Long, Long) -> Unit,
@@ -116,10 +121,15 @@ internal fun HomeScreen(
         item {
             ResultHeader(
                 state = state,
+                // Another period would start a long rebuild again from the beginning.
+                canChangePeriod = !showPreparingCard,
                 onPeriodChanged = onPeriodChanged,
                 onCustomPeriodChanged = onCustomPeriodChanged,
                 onRefresh = onRefresh,
             )
+        }
+        if (showPreparingCard) {
+            item { PreparingCard() }
         }
         state.periodSummary?.let { summary ->
             item {
@@ -167,6 +177,34 @@ internal fun HomeScreen(
                     tag = HOME_INNER_SESSIONS_LINK_TAG,
                     description = stringResource(R.string.content_desc_home_inner_sessions_link),
                     onClick = onOpenInnerSessions,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreparingCard() {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(PREPARING_CARD_TAG)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            CircularProgressIndicator(Modifier.size(36.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.preparing_results_title),
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    stringResource(R.string.preparing_results_body),
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
@@ -267,6 +305,7 @@ private fun LiveStateCard(state: MainUiState) {
 @Composable
 private fun ResultHeader(
     state: MainUiState,
+    canChangePeriod: Boolean,
     onPeriodChanged: (AnalysisPeriod) -> Unit,
     onCustomPeriodChanged: (Long, Long) -> Unit,
     onRefresh: () -> Unit,
@@ -303,7 +342,7 @@ private fun ResultHeader(
             )
             OutlinedButton(
                 onClick = { expanded = true },
-                enabled = state.availablePeriods.isNotEmpty(),
+                enabled = canChangePeriod && state.availablePeriods.isNotEmpty(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(ANALYSIS_PERIOD_SELECTOR_TAG)
@@ -345,11 +384,14 @@ private fun ResultHeader(
                 }
             }
         }
-        Text(
-            state.recordRangeText(resources),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // Until the first results are ready, "nothing recorded yet" could be wrong.
+        if (state.recordRangeStartMillis != null || !state.isPreparingFirstResults) {
+            Text(
+                state.recordRangeText(resources),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         state.periodSummary?.let { summary ->
             Text(
                 summary.analysisRangeText(resources),
@@ -370,13 +412,15 @@ private fun ResultHeader(
                 }
             }
         }
-        Text(
-            state.lastSuccessfulSyncMillis?.let {
-                stringResource(R.string.last_updated, it.toTimeText(resources))
-            } ?: stringResource(R.string.never_synced),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (state.lastSuccessfulSyncMillis != null || !state.isPreparingFirstResults) {
+            Text(
+                state.lastSuccessfulSyncMillis?.let {
+                    stringResource(R.string.last_updated, it.toTimeText(resources))
+                } ?: stringResource(R.string.never_synced),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 
     val recordStartMillis = state.recordRangeStartMillis

@@ -106,6 +106,29 @@ class FoldlyticsScreenLoadingTest {
     }
 
     @Test
+    fun saysThatRecordsAreBeingPreparedInsteadOfMissing() {
+        var state by mutableStateOf(MainUiState(hasUsageAccess = true, isLoading = true))
+        composeRule.mainClock.autoAdvance = false
+        setContentWithStateProvider(stateProvider = { state })
+
+        composeRule.onNodeWithTag(PREPARING_CARD_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.record_range_empty)).assertDoesNotExist()
+
+        composeRule.mainClock.advanceTimeBy(ANALYSIS_PROGRESS_DELAY_MILLIS + 100L)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(PREPARING_CARD_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag(ANALYSIS_PERIOD_SELECTOR_TAG).assertIsNotEnabled()
+
+        composeRule.runOnIdle { state = MainUiState(hasUsageAccess = true) }
+        composeRule.mainClock.advanceTimeBy(100L)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(PREPARING_CARD_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.record_range_empty)).assertIsDisplayed()
+    }
+
+    @Test
     fun keepsTheAppBarConciseAndMovesSecondaryActionsIntoTheDrawer() {
         setContent { false }
 
