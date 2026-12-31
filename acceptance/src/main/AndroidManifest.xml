@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- To reach the console of the emulator, which folds the device. -->
+    <!-- To reach the console of the emulator, which folds the device.
+         Only this test app has the permission. The app itself must not have it. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- To open the app under test and the apps whose use it should record. -->

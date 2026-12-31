@@ -1,6 +1,7 @@
 package com.nagopy.android.foldlytics.acceptance
 
 import android.content.Intent
+import android.os.Build
 import android.os.LocaleList
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -76,6 +77,7 @@ class AcceptanceTest {
         device.executeShellCommand("cmd locale set-app-locales $APP --user 0")
     }
 
+    @OldestAndroid
     @Test
     fun explainsDataUseBeforeOpeningUsageAccessSettings() {
         openApp()
@@ -84,7 +86,7 @@ class AcceptanceTest {
         find(By.text("How usage data is handled"))
         screenshot("disclosure")
         tap(By.text("Agree and continue"))
-        find(By.pkg(SETTINGS).text("Permit access to app usage data"))
+        find(By.pkg(SETTINGS).text(Pattern.compile("Permit access to app usage data|Permit usage access")))
         find(By.pkg(SETTINGS).text("Foldlytics"))
         screenshot("settings")
     }
@@ -143,6 +145,7 @@ class AcceptanceTest {
         screenshot("mostly-cover")
     }
 
+    @OldestAndroid
     @Test
     fun periodAndTrendsCanBeChanged() {
         allowUsageAccess()
@@ -189,6 +192,7 @@ class AcceptanceTest {
         screenshot("cleared")
     }
 
+    @OldestAndroid
     @Test
     fun recordsStayWhenUsageAccessIsTakenAway() {
         allowUsageAccess()
@@ -235,6 +239,7 @@ class AcceptanceTest {
         screenshot("share-sheet")
     }
 
+    @OldestAndroid
     @Test
     fun widgetShowsUsageAndOpensTheApp() {
         allowUsageAccess()
@@ -324,7 +329,15 @@ class AcceptanceTest {
         tap(By.text("Widgets"))
         tap(By.text(WIDGET))
         screenshot("picker")
-        tap(By.text("Add"))
+        if (Build.VERSION.SDK_INT >= 31) {
+            tap(By.text("Add"))
+        } else {
+            val from = find(By.text(WIDGET)).visibleCenter
+            device.executeShellCommand("input draganddrop ${from.x} ${from.y} ${device.displayWidth / 2} ${device.displayHeight / 2} 2000")
+            // Android 11 and older always open the settings of a new widget.
+            tap(By.pkg(APP).text("Save"))
+            Thread.sleep(SHORT) // Adding it takes a moment.
+        }
         device.pressHome()
         find(By.pkg(APP).desc("Refresh"))
         // The launcher shows a frame for resizing a little later. The first tap would only close it.
@@ -339,7 +352,7 @@ class AcceptanceTest {
         // Right after it was cleared, the launcher may ignore the first swipe.
         repeat(3) {
             device.pressHome()
-            if (!device.wait(Until.hasObject(By.text("Phone")), TIMEOUT)) {
+            if (!device.wait(Until.hasObject(By.pkg("com.google.android.apps.nexuslauncher").clickable(true)), TIMEOUT)) {
                 // Once, the cleared launcher stayed empty.
                 device.executeShellCommand("am force-stop com.google.android.apps.nexuslauncher")
                 return@repeat
@@ -353,6 +366,7 @@ class AcceptanceTest {
         return find(icon)
     }
 
+    @OldestAndroid
     @Test
     fun menuScreensOpen() {
         allowUsageAccess()
@@ -467,6 +481,7 @@ class AcceptanceTest {
     private fun unfold() = moveHinge("unfold") { it >= INNER_WIDTH_DP }
 
     private fun moveHinge(command: String, expected: (Int) -> Boolean) {
+        if (Build.VERSION.SDK_INT < 36) return // The emulator with the oldest Android is no foldable.
         val answer = Socket("10.0.2.2", CONSOLE_PORT).use { console ->
             console.soTimeout = TIMEOUT.toInt()
             val token = device.executeShellCommand("cat /data/local/tmp/console-token").trim()
@@ -544,6 +559,7 @@ class AcceptanceTest {
 
     /** Changes the language of the whole device, like a person does in the settings. */
     private fun setLanguage(tag: String) {
+        if (instrumentation.context.resources.configuration.locales.toLanguageTags() == tag) return
         val automation = instrumentation.uiAutomation
         device.executeShellCommand("appops set ${instrumentation.context.packageName} WRITE_SETTINGS allow")
         automation.adoptShellPermissionIdentity("android.permission.CHANGE_CONFIGURATION", "android.permission.WRITE_SETTINGS")
@@ -589,8 +605,7 @@ class AcceptanceTest {
 
     /** Gradle copies this directory to acceptance/build/outputs. */
     private fun output(name: String): File {
-        @Suppress("DEPRECATION")
-        val dir = File(instrumentation.context.externalMediaDirs.first(), "additional_test_output")
+        val dir = File(InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")!!)
         dir.mkdirs()
         return File(dir, "${testName.methodName}-$name")
     }
@@ -628,3 +643,6 @@ class AcceptanceTest {
         const val TIMEOUT = 20_000L
     }
 }
+
+/** The test also runs on the oldest Android that the emulator can start. The others run on Android 16 only. */
+annotation class OldestAndroid
