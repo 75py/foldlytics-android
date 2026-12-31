@@ -1,2 +1,2 @@
 • Only where the law requires it, such as California, the app now asks Google Play for an age range. The answer is not stored or used.
-• No changes to how your usage is calculated or shown.
+• Fixed: on Android 10, the recorded range could start in 1970.

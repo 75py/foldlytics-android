@@ -298,7 +298,7 @@ class DailySummaryRepository(
     }
 
     private companion object {
-        const val AGGREGATION_VERSION = 10
+        const val AGGREGATION_VERSION = 11
         const val AGGREGATION_CHUNK_DAYS = 93L
     }
 

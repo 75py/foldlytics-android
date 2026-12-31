@@ -153,6 +153,9 @@ class AcceptanceTest {
         recordUsageOnCover()
         choosePeriod("7 days")
         find(By.textStartsWith("Analyzed range (7 days)"))
+        // Android 10 itself records an event in 1970.
+        val recorded = find(By.textStartsWith("Recorded range:")).text
+        assertFalse("The records start too early: $recorded", "1970" in recorded)
         screenshot("7-days")
         scrollTo(By.text("Full-history change (first 30 vs latest 30)"))
         screenshot("inner-share-trend")
