@@ -1079,7 +1079,7 @@ class LongTermDatabaseTest {
         )
 
         assertEquals(full, incremental)
-        assertEquals(10, database.dailyPostureSummaryDao().loadState()?.aggregationVersion)
+        assertEquals(11, database.dailyPostureSummaryDao().loadState()?.aggregationVersion)
     }
 
     @Test
@@ -1781,7 +1781,7 @@ class LongTermDatabaseTest {
         }
         assertEquals(listOf(openedAt), sessions.map { it.openedAtMillis })
         assertEquals(1_000L, sessions.single().innerActiveMillis)
-        assertEquals(10, database.dailyPostureSummaryDao().loadState()?.aggregationVersion)
+        assertEquals(11, database.dailyPostureSummaryDao().loadState()?.aggregationVersion)
         assertEquals(1, database.dailyPostureSummaryDao().loadAll().single().openedCount)
     }
 
