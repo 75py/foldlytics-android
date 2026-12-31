@@ -1,0 +1,3 @@
+• While your records are being prepared, for example after an update, the app now says so. Before, it could look stuck and empty.
+• Only where the law requires it, such as California, the app asks Google Play for an age range. The answer is not stored or used.
+• Fixed: on Android 10, the recorded range could start in 1970.

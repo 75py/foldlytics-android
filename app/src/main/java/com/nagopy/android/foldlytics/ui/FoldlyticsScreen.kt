@@ -115,6 +115,7 @@ fun FoldlyticsScreen(
     var destination by rememberSaveable { mutableStateOf(ScreenDestination.HOME) }
     var showUsageAccessDisclosure by rememberSaveable { mutableStateOf(false) }
     var showAnalysisProgress by remember { mutableStateOf(false) }
+    var showPreparingCard by remember { mutableStateOf(false) }
     var summaryShareSnapshot by remember { mutableStateOf<PeriodUsageSummary?>(null) }
     val homeListState = rememberSaveable(saver = LazyListState.Saver) {
         LazyListState()
@@ -135,6 +136,14 @@ fun FoldlyticsScreen(
             showAnalysisProgress = true
         } else {
             showAnalysisProgress = false
+        }
+    }
+    LaunchedEffect(state.isPreparingFirstResults) {
+        if (state.isPreparingFirstResults) {
+            delay(ANALYSIS_PROGRESS_DELAY_MILLIS)
+            showPreparingCard = true
+        } else {
+            showPreparingCard = false
         }
     }
     LaunchedEffect(destination, screenshotHomeItemIndex) {
@@ -242,6 +251,7 @@ fun FoldlyticsScreen(
                     state = state,
                     scaffoldPadding = scaffoldPadding,
                     listState = homeListState,
+                    showPreparingCard = showPreparingCard,
                     onRequestUsageAccess = { showUsageAccessDisclosure = true },
                     onPeriodChanged = onPeriodChanged,
                     onCustomPeriodChanged = onCustomPeriodChanged,

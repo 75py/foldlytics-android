@@ -192,6 +192,8 @@
     <string name="custom_period_too_long">%1$s間です。最大%2$sまで選択できます</string>
     <string name="custom_period_selected">%1$d日間を選択中（最大3年）</string>
     <string name="custom_period_dialog_title">対象期間を選択</string>
+    <string name="preparing_results_title">記録を集計しています</string>
+    <string name="preparing_results_body">アプリの更新後や、記録が多いときは、しばらくかかることがあります。保存した記録は消えません。</string>
     <string name="record_range_empty">記録範囲はまだありません</string>
     <string name="record_range">記録範囲 %1$s〜%2$s（%3$s）</string>
     <string name="analysis_partial_recording">記録期間：%1$s（選択期間の一部）</string>
