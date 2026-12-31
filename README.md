@@ -138,6 +138,13 @@ periods, which the unit tests check.
 - Room
 - WorkManager
 
+## No network access
+
+Foldlytics must not have the `INTERNET` permission, so it cannot connect to the network by itself.
+Libraries can add the permission without anyone noticing, so the acceptance tests run
+`scripts/check-forbidden-android-permissions.sh` on the release build and fail when it is there. The same check refuses `ACCESS_NETWORK_STATE` and `FOREGROUND_SERVICE`.
+Only the separate test app in `acceptance/` has it, to fold the emulator. That app is never published.
+
 ## Age signal (California)
 
 This app asks Google Play for the user's age range at launch, because California's
