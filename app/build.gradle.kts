@@ -30,6 +30,12 @@ android {
                 enable = true
             }
         }
+        // The release build, installable without the release key. Used by :acceptance only.
+        create("acceptance") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
 
     buildFeatures {
