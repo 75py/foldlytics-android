@@ -641,10 +641,16 @@ interface UsageEventDao {
     @Query("SELECT MIN(timestamp_millis) FROM usage_events")
     suspend fun earliestEventTimestamp(): Long?
 
+    /**
+     * When a device with Android 10 starts for the first time, Android itself records a shutdown in
+     * January 1970. Android 10 is the oldest supported version and came out in September 2019, so
+     * nothing before 2019 (1546300800000) was really recorded.
+     */
     @Query(
         """
         SELECT MIN(timestamp_millis) FROM usage_events
         WHERE raw_event_type IN (:rawEventTypes)
+            AND timestamp_millis >= 1546300800000
         """,
     )
     suspend fun earliestDeviceEventTimestamp(rawEventTypes: List<Int>): Long?

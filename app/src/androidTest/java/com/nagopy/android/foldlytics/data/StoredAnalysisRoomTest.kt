@@ -239,6 +239,21 @@ class StoredAnalysisRoomTest {
         }
     }
 
+    /** Android 10 records it by itself when a device starts for the first time. */
+    @Test
+    fun historyDoesNotStartAtAShutdownFrom1970() = runBlocking {
+        persistRecordedHistory()
+        val expected = exportRows(calibration, zoneId)
+        database.usageEventDao().insertEvents(
+            listOf(event("first-boot", 1_000L, 0, UsageEvents.Event.DEVICE_SHUTDOWN)),
+        )
+        // Another calibration and back, so that nothing comes from the stored summaries.
+        exportRows(swappedCalibration, zoneId)
+
+        assertEquals(expected, exportRows(calibration, zoneId))
+        assertEquals(firstDay.toString(), expected.first().date)
+    }
+
     @Test
     fun exportRebuildsTheHistoryForADifferentTimeZone() = runBlocking {
         persistRecordedHistory()

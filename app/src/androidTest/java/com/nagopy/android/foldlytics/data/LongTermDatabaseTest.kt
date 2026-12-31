@@ -475,7 +475,7 @@ class LongTermDatabaseTest {
             calibrationKey = "calibration",
             zoneId = zoneId.id,
             checkpointRevision = 0L,
-            aggregationVersion = 10,
+            aggregationVersion = 11,
         )
         val first = session(1_000L, 100L)
         val second = session(5_000L, 200L)
@@ -1228,7 +1228,7 @@ class LongTermDatabaseTest {
                     calibrationKey = calibration.dailySummaryCacheKey(),
                     zoneId = zoneId.id,
                     checkpointRevision = 0L,
-                    aggregationVersion = 10,
+                    aggregationVersion = 11,
                 ),
             )
 
@@ -1851,7 +1851,7 @@ class LongTermDatabaseTest {
                 calibrationKey = calibration.dailySummaryCacheKey(),
                 zoneId = zoneId.id,
                 checkpointRevision = 0L,
-                aggregationVersion = 10,
+                aggregationVersion = 11,
             ),
         )
 
