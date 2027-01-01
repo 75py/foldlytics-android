@@ -31,7 +31,7 @@ from playwright.sync_api import sync_playwright
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 TEMPLATE = SCRIPT_DIR / "preview-video" / "template.html"
 OUTPUT_DIR = SCRIPT_DIR / "preview-video" / "output"
-ICON = SCRIPT_DIR.parent / "app-icon-512.png"
+ICON = SCRIPT_DIR.parent.parent / "metadata" / "en-US" / "images" / "icon.png"
 FPS = 30
 
 

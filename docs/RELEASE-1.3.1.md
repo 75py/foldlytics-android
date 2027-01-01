@@ -28,7 +28,7 @@ The changed English output files are `01-display-time.png`, `02-inner-apps.png`,
 `04-detected-opens.png`, `05-widget.png`, and `06-share-image.png`, plus the English
 contact sheet. `03-per-opening.png` and all Japanese output PNGs are byte-identical
 to the previous set. Upload-ready images are under
-[`store-assets/google-play/en-US/phone/`](../store-assets/google-play/en-US/phone/).
+[`metadata/en-US/images/phoneScreenshots/`](../metadata/en-US/images/phoneScreenshots/).
 
 ## Verification
 

@@ -3,8 +3,8 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source_image="$script_dir/generated/feature-graphic-background-source.png"
-japanese_output_image="$script_dir/ja-JP/feature-graphic.png"
-english_output_image="$script_dir/en-US/feature-graphic.png"
+japanese_output_image="$script_dir/../../metadata/ja-JP/images/featureGraphic.png"
+english_output_image="$script_dir/../../metadata/en-US/images/featureGraphic.png"
 font_path="${FOLDLYTICS_STORE_FONT:-/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc}"
 
 if [[ ! -f "$source_image" ]]; then

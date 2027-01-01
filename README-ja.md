@@ -95,7 +95,8 @@ Application IDは`com.nagopy.android.foldlytics.debug`、公開版は
 - `app/src/test/`：再現性のあるJVMテスト。
 - `app/src/androidTest/`：データベースとComposeの実機テスト。
 - `docs/`：プロダクト文書。
-- `store-assets/google-play/`：Google Play掲載文とアセットのソース。
+- `metadata/`：Google Playに掲載する文章と画像、リリースノート。
+- `store-assets/google-play/`：掲載する画像のソースと、文章の決まり。
 
 ## 使用技術
 
