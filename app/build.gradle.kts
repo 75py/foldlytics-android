@@ -59,14 +59,14 @@ room {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.06.00")
-    val roomVersion = "2.8.4"
-    val workVersion = "2.11.2"
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
+    val roomVersion = "2.8.5"
+    val workVersion = "2.12.0"
 
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
-    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
@@ -79,12 +79,12 @@ dependencies {
     implementation("androidx.room:room-ktx:$roomVersion")
     implementation("androidx.work:work-runtime-ktx:$workVersion")
     implementation("com.google.android.play:age-signals:0.0.6")
-    implementation("com.google.android.gms:play-services-oss-licenses:17.5.1")
+    implementation("com.google.android.gms:play-services-oss-licenses:17.5.3")
     ksp("androidx.room:room-compiler:$roomVersion")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     // Room testing 2.8.4 loads schemas with kotlinx.serialization 1.8.1 in the target process.
-    debugImplementation(platform("org.jetbrains.kotlinx:kotlinx-serialization-bom:1.8.1"))
+    debugImplementation(platform("org.jetbrains.kotlinx:kotlinx-serialization-bom:1.13.0"))
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
