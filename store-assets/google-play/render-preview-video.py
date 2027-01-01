@@ -102,12 +102,12 @@ def timeline_for(scene_count: int) -> dict:
 
 def video_data(locale: str, magick: str) -> dict:
     slots = []
-    for name, headline, sub, layers in screenshots.SLOTS[locale]:
-        screenshots.validate_inputs(locale, (name, headline, sub, layers), magick)
+    for name, headline, layers in screenshots.SLOTS[locale]:
+        screenshots.validate_inputs(locale, (name, headline, layers), magick)
         layers = screenshots.resolve_layers(locale, layers)
         if name.startswith("01-"):
             layers[0] = {**layers[0], "donut": DONUT[locale]}
-        slots.append({"headline": headline, "sub": sub, "layers": layers})
+        slots.append({"headline": headline, "layers": layers})
     return {
         "locale": locale,
         "slots": slots,
