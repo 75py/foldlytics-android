@@ -71,7 +71,7 @@ The widget distinguishes unavailable records and required Usage Access from a me
 
 ## Build and test
 
-Use JDK 17 and Android SDK 36.
+Use JDK 17 and Android SDK 37.
 
 ```shell
 ./gradlew testDebugUnitTest

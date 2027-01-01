@@ -26,7 +26,7 @@ An Android app that shows how long a foldable phone is used on each display. REA
 
 ## Check your work
 
-JDK 17 and Android SDK 36.
+JDK 17 and Android SDK 37.
 
 ```sh
 ./gradlew testDebugUnitTest lintDebug assembleDebug

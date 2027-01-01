@@ -64,7 +64,7 @@ Androidの根拠が曖昧な実際の分割利用は近似される場合があ�
 
 ## ビルドとテスト
 
-JDK 17とAndroid SDK 36を使用します。
+JDK 17とAndroid SDK 37を使用します。
 
 ```shell
 ./gradlew testDebugUnitTest
