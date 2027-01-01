@@ -30,10 +30,15 @@ except ImportError:  # pragma: no cover - reported by the wrapper script
     )
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+METADATA = SCRIPT_DIR.parent.parent / "metadata"
 TEMPLATE = SCRIPT_DIR / "phone-template" / "template.html"
 RIBBON = SCRIPT_DIR / "generated" / "feature-graphic-background-source.png"
 RAW = {"ja": SCRIPT_DIR / "raw-ja", "en": SCRIPT_DIR / "raw-en"}
-OUTPUT = {"ja": SCRIPT_DIR / "ja-JP" / "phone", "en": SCRIPT_DIR / "en-US" / "phone"}
+# The store page: 1.png, 2.png, ... in the order of SLOTS
+OUTPUT = {
+    "ja": METADATA / "ja-JP" / "images" / "phoneScreenshots",
+    "en": METADATA / "en-US" / "images" / "phoneScreenshots",
+}
 PREVIEW = {
     "ja": SCRIPT_DIR / "previews" / "ja-JP-phone-contact-sheet.png",
     "en": SCRIPT_DIR / "previews" / "en-US-phone-contact-sheet.png",
@@ -216,11 +221,12 @@ def main() -> None:
             output_dir = OUTPUT[locale]
             output_dir.mkdir(parents=True, exist_ok=True)
             names = [name for name, *_ in slots]
-            for name in names:
-                shutil.copy2(work_dir / locale / name, output_dir / name)
-                print(output_dir / name)
+            outputs = [output_dir / f"{number}.png" for number in range(1, len(names) + 1)]
+            for name, output in zip(names, outputs):
+                shutil.copy2(work_dir / locale / name, output)
+                print(output)
             for stale in output_dir.glob("*.png"):
-                if stale.name not in names:
+                if stale not in outputs:
                     stale.unlink()
             PREVIEW[locale].parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(work_dir / f"{locale}-contact-sheet.png", PREVIEW[locale])

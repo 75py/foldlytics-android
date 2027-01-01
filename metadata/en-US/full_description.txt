@@ -14,6 +14,9 @@ Find your most-used apps, ranked by usage time. See each app's cover and inner d
 ■ Has your usage changed?
 Choose a preset period or your own date range to explore charts of your inner display share and detected opens over time.
 
+■ Check your usage from the home screen
+See your inner display share in a widget. A larger layout also shows inner and cover display time and detected opens.
+
 Share your usage summary as an image, or export daily totals for all your saved history as a CSV file.
 
 Your history stays on your device
