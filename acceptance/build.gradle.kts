@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.nagopy.android.foldlytics.acceptance"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         minSdk = 29
         targetSdk = 36

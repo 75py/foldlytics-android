@@ -11,7 +11,7 @@ This is a single-module Android application. Root Gradle files define shared plu
 
 ## Build, Test, and Development Commands
 
-Use JDK 17 with Android SDK 36.
+Use JDK 17 with Android SDK 37.
 
 - `./gradlew testDebugUnitTest` runs local JUnit tests.
 - `./gradlew assembleDebug` builds `app/build/outputs/apk/debug/app-debug.apk`.

@@ -8,7 +8,10 @@ plugins {
 
 android {
     namespace = "com.nagopy.android.foldlytics"
-    compileSdk = 36
+    // Compose needs 37.1, not only 37.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.nagopy.android.foldlytics"
