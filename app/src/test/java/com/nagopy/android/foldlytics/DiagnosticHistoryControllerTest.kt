@@ -325,9 +325,84 @@ class DiagnosticHistoryControllerTest {
         assertNull(controller.state.refreshingEvents)
     }
 
+    @Test
+    fun shareKeepsWaitingUntilTheStaleAnalysisIsReloaded() = runBlocking {
+        val stale = CompletableDeferred<Unit>()
+        val controller = controller(this, onStale = { stale.complete(Unit) }) { request ->
+            if (request == requestA) throw StaleDiagnosticHistoryException()
+            events("reloaded")
+        }
+        controller.onAnalysisDisplayed(requestA)
+        val share = async { controller.withCompleteHistory { controller.state.events } }
+
+        // The share has seen the stale load and is waiting before the reload is displayed.
+        stale.await()
+        repeat(5) { yield() }
+        assertTrue(share.isActive)
+        controller.onAnalysisDisplayed(requestB)
+
+        assertEquals(events("reloaded"), withTimeout(1_000L) { share.await() })
+    }
+
+    @Test
+    fun shareGivesUpWhenTheStaleAnalysisIsNeverReloaded() = runBlocking {
+        val controller = controller(this, staleReloadTimeoutMillis = 10L) {
+            throw StaleDiagnosticHistoryException()
+        }
+        controller.onAnalysisDisplayed(requestA)
+
+        assertNull(withTimeout(1_000L) { controller.withCompleteHistory { "report" } })
+    }
+
+    @Test
+    fun screenIsToldAboutEveryStateInOrder() = runBlocking {
+        val shown = mutableListOf<DiagnosticHistoryState>()
+        val controller = controller(this, onStateChanged = { shown += it }) { events("complete") }
+
+        controller.onAnalysisDisplayed(requestA)
+        controller.withCompleteHistory { Unit }
+        controller.onAnalysisReloadFailed()
+
+        assertEquals(
+            listOf(
+                DiagnosticHistoryStatus.PENDING,
+                DiagnosticHistoryStatus.LOADING,
+                DiagnosticHistoryStatus.READY,
+                DiagnosticHistoryStatus.FAILED,
+            ),
+            shown.map { it.status },
+        )
+        assertEquals(events("complete"), shown[2].events)
+        assertEquals(controller.state, shown.last())
+    }
+
+    @Test
+    fun secondRequestSharesTheRunningLoad() = runBlocking {
+        val gate = CompletableDeferred<Unit>()
+        var loads = 0
+        val controller = controller(this) {
+            loads += 1
+            gate.await()
+            events("complete")
+        }
+        controller.onAnalysisDisplayed(requestA)
+        controller.request()
+        yield()
+        controller.request()
+        val share = async(start = CoroutineStart.UNDISPATCHED) {
+            controller.withCompleteHistory { "report" }
+        }
+        gate.complete(Unit)
+
+        assertEquals("report", share.await())
+        assertEquals(1, loads)
+    }
+
     private fun controller(
         parent: CoroutineScope,
         onStale: () -> Unit = {},
+        onStateChanged: (DiagnosticHistoryState) -> Unit = {},
+        staleReloadTimeoutMillis: Long = 30_000L,
         load: suspend (DiagnosticHistoryRequest) -> List<PostureEvent>,
     ): DiagnosticHistoryController {
         // A failed load must not cancel the test, as in viewModelScope.
@@ -335,8 +410,9 @@ class DiagnosticHistoryControllerTest {
         return DiagnosticHistoryController(
             scope = scope,
             load = load,
-            onStateChanged = {},
+            onStateChanged = onStateChanged,
             onStale = onStale,
+            staleReloadTimeoutMillis = staleReloadTimeoutMillis,
         )
     }
 

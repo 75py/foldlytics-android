@@ -740,6 +740,47 @@ class InnerDisplaySessionAnalyzerTest {
         assertEquals(mapOf("app.a" to 2_000L), session.appUsageMillis)
     }
 
+    @Test
+    fun deviceStateCheckpointWithScreenOffStopsCountingInnerTime() {
+        val analyzer = analyzer()
+
+        analyzer.processChunk(
+            records = activeCoverRecords() + listOf(
+                record(1_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = inner),
+                record(6_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = cover),
+            ),
+            checkpoints = emptyList(),
+            deviceStateCheckpoints = listOf(
+                DeviceStateCheckpoint(
+                    observedAtMillis = 3_000,
+                    screenInteractive = false,
+                    keyguardHidden = true,
+                ),
+            ),
+            collectionGapStarts = emptyList(),
+            chunkEndMillis = 7_000,
+        )
+
+        assertEquals(2_000L, analyzer.sessionsAtEnd().single().innerActiveMillis)
+    }
+
+    @Test
+    fun sessionWithUnknownScreenStateIsNotReported() {
+        val analyzer = analyzer()
+
+        analyzer.processChunk(
+            records = activeCoverRecords().filterNot { it.kind == UsageEventKind.SCREEN_INTERACTIVE } + listOf(
+                record(1_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = inner),
+                record(6_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = cover),
+            ),
+            checkpoints = emptyList(),
+            collectionGapStarts = emptyList(),
+            chunkEndMillis = 7_000,
+        )
+
+        assertTrue(analyzer.sessionsAtEnd().isEmpty())
+    }
+
     private fun analyzer(analysisStartMillis: Long = 0L) = InnerDisplaySessionAnalyzer(
         calibration = calibration,
         analysisStartMillis = analysisStartMillis,

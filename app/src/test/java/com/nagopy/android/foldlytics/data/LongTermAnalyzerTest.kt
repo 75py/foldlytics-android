@@ -415,6 +415,92 @@ class LongTermAnalyzerTest {
         assertEquals(0, result.collectionInterruptionCount)
     }
 
+    @Test
+    fun countsObservedInnerAndEvidenceGapDaysSeparately() {
+        val firstDate = LocalDate.of(2026, 1, 1)
+        fun day(index: Long, cover: Long = 0L, inner: Long = 0L, excluded: Long = 0L, gaps: Int = 0) =
+            summary(firstDate.plusDays(index), cover, inner, excluded, 0, gaps)
+        val summaries = listOf(
+            day(0),
+            day(1, cover = 1_000L),
+            day(2, inner = 1_000L),
+            day(3, excluded = 1_000L),
+            day(4, gaps = 1),
+            day(5).copy(openedCount = 1),
+            day(6).copy(closedCount = 1),
+        )
+
+        val result = analyzer.analyze(
+            summaries = summaries,
+            period = LongTermPeriod.DAYS_7,
+            rangeEndMillis = firstDate.plusDays(7).atStartOfDay(zoneId).toInstant().toEpochMilli(),
+            zoneId = zoneId,
+        )
+
+        assertEquals(6, result.observedDayCount)
+        assertEquals(1, result.innerUsedDayCount)
+        assertEquals(2, result.evidenceGapDayCount)
+        assertEquals(listOf(0, 1, 1, 1, 1, 1, 1), result.buckets.map { it.observedDayCount })
+        assertEquals(listOf(0, 0, 0, 1, 1, 0, 0), result.buckets.map { it.evidenceGapDayCount })
+        assertEquals(listOf(0L, 0L, 1_000L, 0L, 0L, 0L, 0L), result.buckets.map { it.innerMillis })
+    }
+
+    @Test
+    fun keepsDailyBucketsForThirtyDaysAndEndsTheLastWeekOnTheLastDay() {
+        val end = LocalDate.of(2026, 3, 1).atStartOfDay(zoneId).toInstant().toEpochMilli()
+        fun buckets(days: Long) = analyzer.analyzeRange(
+            summaries = emptyList(),
+            rangeStartMillis = end - TimeUnit.DAYS.toMillis(days),
+            rangeEndMillis = end,
+            recordingEndMillis = end,
+            zoneId = zoneId,
+        ).buckets
+
+        assertEquals(30, buckets(30).size)
+        assertEquals(5, buckets(31).size)
+        // Five weeks and one day: the last day needs its own bucket.
+        assertEquals(6, buckets(36).size)
+        assertEquals(end, buckets(36).last().endMillis)
+    }
+
+    @Test
+    fun calculatesRatiosAndAveragesAndTreatsMissingTimeAsZero() {
+        val firstDate = LocalDate.of(2026, 1, 1)
+        fun analyze(vararg summaries: DailyPostureSummary) = analyzer.analyze(
+            summaries = summaries.toList(),
+            period = LongTermPeriod.DAYS_7,
+            rangeEndMillis = firstDate.plusDays(7).atStartOfDay(zoneId).toInstant().toEpochMilli(),
+            zoneId = zoneId,
+        )
+
+        val used = analyze(
+            summary(firstDate, 1_000L, 3_000L, 1_000L, openedCount = 2),
+            summary(firstDate.plusDays(1), 2_000L, 2_000L, 1_000L, openedCount = 3),
+        )
+        assertEquals(0.625f, used.innerRatio, 0f)
+        assertEquals(0.8f, used.dataCoverageRatio, 0f)
+        assertEquals(2.5f, used.averageOpenedPerObservedDay, 0f)
+        assertEquals(listOf(0.75f, 0.5f), used.buckets.take(2).map { it.innerRatio })
+
+        val empty = analyze()
+        assertEquals(0f, empty.innerRatio, 0f)
+        assertEquals(0f, empty.dataCoverageRatio, 0f)
+        assertEquals(0f, empty.averageOpenedPerObservedDay, 0f)
+        assertEquals(0f, empty.buckets.first().innerRatio, 0f)
+    }
+
+    @Test
+    fun longestGapIsTheTimeBetweenSuccessesAndNotTheLastSuccessTime() {
+        val attempts = listOf(10L, 12L, 15L).map {
+            attempt(TimeUnit.HOURS.toMillis(it), SyncAttemptStatus.SUCCESS)
+        }
+
+        assertEquals(
+            TimeUnit.HOURS.toMillis(3),
+            analyzer.collectionHealth(attempts).longestSuccessfulSyncGapMillis,
+        )
+    }
+
     private fun summary(
         date: LocalDate,
         coverMillis: Long,
