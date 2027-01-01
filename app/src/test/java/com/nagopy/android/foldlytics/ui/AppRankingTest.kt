@@ -194,6 +194,19 @@ class AppRankingTest {
     }
 
     @Test
+    fun exactSharesAreShownAsPlainPercentages() {
+        fun shares(coverMillis: Long, innerMillis: Long) = requireNotNull(
+            app("exact", coverMillis, innerMillis).displaySharePresentation(),
+        ).let { it.cover to it.inner }
+
+        fun percent(tenths: Int) = DisplayShareValue.RoundedPercent(tenths)
+
+        assertEquals(percent(500) to percent(500), shares(60_000L, 60_000L))
+        assertEquals(percent(1_000) to percent(0), shares(60_000L, 0L))
+        assertEquals(percent(0) to percent(1_000), shares(0L, 60_000L))
+    }
+
+    @Test
     fun evenIsNotASelectableRankingCategory() {
         assertThrows(IllegalArgumentException::class.java) {
             rankAppsForDisplayMajority(emptyList(), AppDisplayMajority.EVEN)

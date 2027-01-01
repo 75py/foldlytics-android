@@ -193,6 +193,27 @@ class InnerSessionSummarizerTest {
         assertEquals(100L, detail.otherInnerActiveMillis)
     }
 
+    @Test
+    fun appBreakdownNeverExceedsTheSessionDuration() {
+        val detail = summarizer().summarize(
+            sessions = listOf(
+                session(10, 110, 100, appUsageMillis = mapOf("a" to 80L, "b" to 50L, "c" to 30L)),
+            ),
+            rangeStartMillis = 0,
+            rangeEndMillis = 111,
+            detectedOpenCount = 1,
+        ).longSessions.single()
+
+        assertEquals(listOf("a" to 80L, "b" to 20L), detail.appUsages.map { it.packageName to it.innerActiveMillis })
+        assertEquals(0L, detail.otherInnerActiveMillis)
+    }
+
+    @Test
+    fun averageKeepsTheRemaindersOfEveryValue() {
+        assertEquals(2L, listOf(2L, 2L, 2L).averageMillisOrNull())
+        assertEquals(3L, listOf(5L, 5L, 1L).averageMillisOrNull())
+    }
+
     private fun summarizer() = InnerSessionSummarizer(
         packageLabel = { it },
         isLauncherApp = { true },

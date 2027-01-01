@@ -2,11 +2,14 @@ package com.nagopy.android.foldlytics
 
 import com.nagopy.android.foldlytics.model.AnalysisPeriod
 import com.nagopy.android.foldlytics.model.Calibration
+import com.nagopy.android.foldlytics.model.CalibrationValidationFailure
 import com.nagopy.android.foldlytics.model.DisplayConfiguration
 import com.nagopy.android.foldlytics.model.DisplayPosture
 import com.nagopy.android.foldlytics.model.PeriodUsageSummary
+import com.nagopy.android.foldlytics.model.PostureEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -131,6 +134,62 @@ class MainUiStateTest {
         assertFalse(
             state.copy(isLoading = true, isAnalysisLoading = true, periodSummary = summary)
                 .isPreparingFirstResults,
+        )
+    }
+
+    @Test
+    fun summaryRatiosUseTheClassifiedAndObservedTime() {
+        val used = summary.copy(coverMillis = 1_000L, innerMillis = 3_000L, excludedMillis = 1_000L)
+        assertEquals(0.75f, used.innerRatio, 0f)
+        assertEquals(0.8f, used.dataCoverageRatio, 0f)
+
+        val empty = summary.copy(coverMillis = 0L)
+        assertEquals(0f, empty.innerRatio, 0f)
+        assertEquals(0f, empty.dataCoverageRatio, 0f)
+    }
+
+    @Test
+    fun diagnosticHistoryFlagsFollowItsStatus() {
+        fun state(status: DiagnosticHistoryStatus, refreshing: Boolean = false) = MainUiState(
+            diagnosticHistory = DiagnosticHistoryState(
+                status = status,
+                refreshingEvents = emptyList<PostureEvent>().takeIf { refreshing },
+            ),
+        )
+        val pending = setOf(DiagnosticHistoryStatus.PENDING, DiagnosticHistoryStatus.LOADING)
+
+        DiagnosticHistoryStatus.entries.forEach { status ->
+            assertEquals("$status", status in pending, state(status).isDiagnosticHistoryPending)
+            assertFalse("$status", state(status).isDiagnosticHistoryRefreshing)
+            assertEquals(
+                "$status",
+                status in pending,
+                state(status, refreshing = true).isDiagnosticHistoryRefreshing,
+            )
+            assertEquals(
+                "$status",
+                status == DiagnosticHistoryStatus.FAILED,
+                state(status).isDiagnosticHistoryFailed,
+            )
+        }
+    }
+
+    @Test
+    fun calibrationFailureIsShownAndClearedWithTheCalibration() {
+        val tooClose = Calibration(cover = coverConfiguration, inner = coverConfiguration)
+
+        val failed = MainUiState().withCalibration(tooClose)
+        assertEquals(tooClose, failed.calibration)
+        assertEquals(
+            CalibrationValidationFailure.ANCHORS_TOO_CLOSE,
+            failed.calibrationValidationFailure,
+        )
+        assertNull(failed.withCalibration(calibration).calibrationValidationFailure)
+        assertEquals(
+            CalibrationValidationFailure.ANCHORS_TOO_CLOSE,
+            MainUiState(calibration = tooClose)
+                .withConfiguration(coverConfiguration, isInMultiWindowMode = false)
+                .calibrationValidationFailure,
         )
     }
 
