@@ -1,6 +1,11 @@
 # Google Play preview assets
 
-Store listing copy is in [LISTING.md](LISTING.md).
+Drafts of the store listing copy are in [LISTING.md](LISTING.md).
+
+What Google Play shows now is in [`metadata/<locale>/`](../../metadata), in the layout of fastlane: the texts,
+the icon, the feature graphic and the phone screenshots. The images there are copies of the upload-ready files
+below, numbered in the order of the page. After changing a text or an image here, copy it there too. Only the
+files in `metadata/` are sent to Google Play.
 
 `ja-JP/` and `en-US/` contain the upload-ready Japanese and English assets. The current
 dimensions follow the
