@@ -106,31 +106,31 @@ def share_image(src: str, top: int):
 # Source coordinates follow the current raw captures (1080 x 1920, 390 dpi).
 SLOTS = {
     "ja": [
-        ("01-display-time.png", ["外側と内側、", "どっちが多い？"], "折りたたみスマホの使い方を記録",
+        ("01-display-time.png", ["外側と内側の", "利用時間"],
          [crop("01-summary.png", [[36, 296, 1008, 250], [36, 752, 1008, 846]], cap=True)]),
-        ("02-inner-apps.png", ["内側で使う", "アプリは？"], "アプリごとに外側・内側の時間を比較",
+        ("02-inner-apps.png", ["アプリごとの", "利用時間"],
          [crop("05-app-ranking.png", [[36, 410, 1008, 460], [36, 1064, 1008, 593]])]),
-        ("03-per-opening.png", ["開いたら、", "何分使う？"], "長く使った回は、アプリの内訳まで",
+        ("03-per-opening.png", ["開いてから", "閉じるまでの時間"],
          [crop("02-inner-sessions.png", [[36, 280, 1008, 110], [36, 540, 1008, 925]], cap=True)]),
-        ("04-detected-opens.png", ["1日に何回", "開いてる？"], "検出した「開いた」回数の推移",
+        ("04-detected-opens.png", ["開いた回数の", "推移"],
          [crop("04-open-count.png", [[36, 280, 1008, 920]])]),
-        ("05-widget.png", ["ホーム画面で", "さっと確認"], "ウィジェットで内側の割合をチェック",
+        ("05-widget.png", ["ホーム画面の", "ウィジェット"],
          [image("07-widget-wide.png", 956, 640), image("07-widget-small.png", 478, 1190)]),
-        ("06-share-image.png", ["結果を", "画像でシェア"], "共有は自分で操作したときだけ",
+        ("06-share-image.png", ["結果を", "画像で共有"],
          [share_image("08-share-image.png", SHARE_TOP)]),
     ],
     "en": [
-        ("01-display-time.png", ["Cover or", "inner display?"], "See how you really use your foldable",
+        ("01-display-time.png", ["Cover and inner", "display time"],
          [crop("01-summary.png", [[36, 296, 1008, 250], [36, 740, 1008, 840]], cap=True)]),
-        ("02-inner-apps.png", ["Which apps get", "the inner display?"], "Compare cover and inner time by app",
+        ("02-inner-apps.png", ["Usage time", "by app"],
          [crop("05-app-ranking.png", [[36, 405, 1008, 455], [36, 1083, 1008, 585]])]),
-        ("03-per-opening.png", ["How long do you", "stay unfolded?"], "App breakdowns for your longest sessions",
+        ("03-per-opening.png", ["Time from open", "to close"],
          [crop("02-inner-sessions.png", [[36, 280, 1008, 100], [36, 548, 1008, 895]], cap=True)]),
-        ("04-detected-opens.png", ["How often do", "you unfold?"], "Detected opens over time",
+        ("04-detected-opens.png", ["Number of opens", "over time"],
          [crop("04-open-count.png", [[36, 280, 1008, 912]])]),
-        ("05-widget.png", ["Check it from", "your home screen"], "See your inner display share in a widget",
+        ("05-widget.png", ["Home screen", "widgets"],
          [image("07-widget-wide.png", 956, 600), image("07-widget-small.png", 478, 1250)]),
-        ("06-share-image.png", ["Share your", "summary image"], "Only when you choose to share",
+        ("06-share-image.png", ["Share results", "as an image"],
          [share_image("08-share-image.png", SHARE_TOP)]),
     ],
 }
@@ -147,7 +147,7 @@ def resolve_layers(locale: str, layers):
 
 
 def validate_inputs(locale: str, slot, magick: str) -> None:
-    name, _headline, _sub, layers = slot
+    name, _headline, layers = slot
     missing = [layer["src"] for layer in layers if not (RAW[locale] / layer["src"]).is_file()]
     if missing:
         sys.exit(f"Missing raw inputs for {locale} {name}: {', '.join(missing)}")
@@ -192,14 +192,13 @@ def main() -> None:
             staged_dir = work_dir / locale
             staged_dir.mkdir()
             names = [name for name, *_ in slots]
-            for name, headline, sub, layers in slots:
+            for name, headline, layers in slots:
                 page.goto(TEMPLATE.as_uri())
                 page.evaluate(
                     "slot => render(slot)",
                     {
                         "locale": locale,
                         "headline": headline,
-                        "sub": sub,
                         "ribbon": RIBBON.as_uri(),
                         "layers": resolve_layers(locale, layers),
                     },
