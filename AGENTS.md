@@ -1,38 +1,46 @@
-# Repository Guidelines
+# Foldlytics
 
-## Project Structure & Module Organization
+An Android app that shows how long a foldable phone is used on each display. README.md describes the features, the structure and the tests, and `docs/MEASUREMENT.md` how usage is measured. This file holds what is easy to get wrong.
 
-This is a single-module Android application. Root Gradle files define shared plugin and repository settings; application configuration and dependencies live in `app/build.gradle.kts`.
+## Rules
 
-- `app/src/main/java/com/nagopy/android/foldlytics/` contains the activity and `MainViewModel`.
-- `data/` reads and analyzes usage events; `model/` holds domain types; `ui/` contains Jetpack Compose screens and theming.
-- `app/src/main/res/` stores strings, themes, drawables, and backup rules. Declare platform capabilities in `AndroidManifest.xml`.
-- `app/src/test/` contains local JVM tests. Add device tests under `app/src/androidTest/`.
+- **No `INTERNET` permission in the published app.** This matters most, because libraries can add it without anyone noticing. CI also refuses `ACCESS_NETWORK_STATE` and `FOREGROUND_SERVICE`. Only the test app in `acceptance/` has network access. If a library needs it, do without the library.
+- **Usage data stays on the device.** Add no telemetry, no new exported component and no wider permission unless the task asks for it. Never commit usage data or reports from a real device.
+- **A change to a screen or a feature includes its acceptance test and its row in `acceptance/CHECKLIST.md`** (in Japanese). CI checks that both name the same tests.
+- **A change to logic includes a unit test** that fails without the change. There is no coverage target, so do not add tests that only repeat the code.
+- **The age signal changes nothing in the app.** The answer is thrown away. Do not store, send, show or branch on it. README has the reason and the place.
+- **Raising `versionCode` includes release notes** in `metadata/ja-JP/changelogs/<versionCode>.txt` and `metadata/en-US/changelogs/<versionCode>.txt`, up to 500 characters each. List only what users notice, compared with the version now on Google Play, as plain `・` (Japanese) and `•` (English) bullets.
+- **Screens follow Material Design** and stay simple.
+- **Texts that users read are short and plain**, in Japanese and English: name the feature, then stop. No slogans, and no explanation of what the screen already shows.
+- **Releases are made outside this repository.** Do not create tags or GitHub Releases, and do not add signing keys or publishing steps.
+- **GitHub Actions are pinned to a commit hash**, with the version in a comment. Keep that for new ones.
 
-## Build, Test, and Development Commands
+## Good to know
 
-Use JDK 17 with Android SDK 36.
+- Put event processing in `data/`, immutable values in `model/`, and state changes in the view model. Composables get values and callbacks.
+- Daily summaries are cached. When the rules of the aggregation change, raise `AGGREGATION_VERSION`, or old days keep the old numbers.
+- When the database changes, raise its version, add a migration and commit the new schema in `app/schemas/`. People have months of history that Android itself no longer has.
+- `connectedDebugAndroidTest` can delete the data of the app. Use an emulator, never a phone with real history.
+- `metadata/<language>/` holds the texts and images of the store page. `store-assets/google-play/README.md` describes how they are made.
+- README.md, `docs/CONCEPT.md` and `docs/MEASUREMENT.md` each have a Japanese version (`-ja`). Change both.
 
-- `./gradlew testDebugUnitTest` runs local JUnit tests.
-- `./gradlew assembleDebug` builds `app/build/outputs/apk/debug/app-debug.apk`.
-- `./gradlew lintDebug` runs Android lint checks.
-- `./gradlew testDebugUnitTest assembleDebug` performs the repository's documented build verification.
-- `./gradlew installDebug` installs the debug build on a connected device or emulator.
+## Check your work
 
-## Coding Style & Naming Conventions
+JDK 17 and Android SDK 36.
 
-Follow standard Kotlin style: four-space indentation, trailing commas in multiline declarations, and explicit imports. Use `PascalCase` for classes and composables, `camelCase` for functions and properties, and `UPPER_SNAKE_CASE` for constants. Keep packages lowercase. Place event-processing logic in `data/`, immutable domain values in `model/`, and UI state transitions in the view model. Keep composables focused and pass callbacks instead of embedding data access. No standalone formatter is configured, so use Android Studio's Kotlin formatter and run lint before submitting.
+```sh
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
 
-## Testing Guidelines
+Run what fits the change. A change to documents alone needs no Gradle run. The acceptance tests need an emulator and run in CI for every pull request, so let CI run them, then read its result. When a test fails, fix the cause. Do not skip, loosen or delete the test to get green. A change to aggregation, time boundaries, calibration or posture needs a deterministic unit test.
 
-Tests use JUnit 4 and should use behavior-focused names such as `excludesScreenOffAndLockedIntervals`. Add deterministic unit tests for every aggregation, timing-boundary, calibration, or posture-classification change. Manually verify usage-access permission, configuration events, fold calibration, and hinge sensing on a foldable device; report the device and Android version in the PR.
+## Commits and pull requests
 
-## Commit & Pull Request Guidelines
+- Commit subjects are short English imperatives. Titles and bodies of pull requests are in English.
+- In the body, say what changes for users, what you checked and how, and what nobody has checked yet, such as a real device. For a changed screen, add pictures from before and after.
 
-Git history is unavailable in this checkout, so use short, imperative commit subjects and keep each commit focused. PRs should explain behavior changes, list verification commands, link relevant issues, and include before/after screenshots for Compose UI changes. Call out any device-only checks that remain unverified.
+## Code Review Rules
 
-Every PR that raises `versionCode` must add the Google Play release notes for that version to `metadata/ja-JP/changelogs/<versionCode>.txt` and `metadata/en-US/changelogs/<versionCode>.txt`, up to 500 characters each. They are sent to Google Play with the release. `metadata/<language>/` also holds the texts and images of the store page; see `store-assets/google-play/README.md`.
-
-## Security & Privacy
-
-Usage-event data is sensitive and is intentionally processed on-device without network permission. Do not add telemetry, networking, exported components, or broader permissions without explicit review. Never commit `local.properties`, device reports, or user-derived usage data.
+- **Data that leaves the device.** Flag a change that can give the published app the `INTERNET` permission or send usage data elsewhere: the manifest, a manifest merge rule, a new or updated library, an exported component, or a weaker permission check in CI. Sharing and exporting that the user starts is fine, and `acceptance/` may have network access.
+- **Lost or wrong history.** Flag a database change without a migration, a change to the aggregation without a new `AGGREGATION_VERSION`, and time that is counted twice or while the screen is off or locked.
+- **Tests that stop testing.** Flag a changed behavior without a change in `acceptance/`, and an assertion or a wait that was loosened so that a broken app would pass. Changes that users cannot notice need no new acceptance test.
