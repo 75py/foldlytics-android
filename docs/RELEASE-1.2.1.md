@@ -30,7 +30,7 @@ The public release before this version was 1.1.1; 1.2.0 was not released.
 Compared with the repository's prepared 1.2.0 assets:
 
 - Keep the Japanese and English name, short description and full description in
-  [LISTING.md](../store-assets/google-play/LISTING.md). Their feature descriptions
+  [`metadata/`](../metadata). Their feature descriptions
   still match 1.2.1; describing simultaneous-app combinations is optional.
 - The previous `ja-JP/phone/02-inner-sessions.png` and
   `en-US/phone/02-inner-sessions.png` showed the old Other

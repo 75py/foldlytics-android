@@ -1,14 +1,11 @@
 # Google Play preview assets
 
-Drafts of the store listing copy are in [LISTING.md](LISTING.md).
+The store page is in [`metadata/<locale>/`](../../metadata), in the layout of fastlane: the texts,
+the icon, the feature graphic and the phone screenshots, numbered in the order of the page. Edit the texts there.
+The scripts in this directory write the images there. [LISTING.md](LISTING.md) has the rules for the wording and
+the short copy for the images.
 
-What Google Play shows now is in [`metadata/<locale>/`](../../metadata), in the layout of fastlane: the texts,
-the icon, the feature graphic and the phone screenshots. The images there are copies of the upload-ready files
-below, numbered in the order of the page. After changing a text or an image here, copy it there too. Only the
-files in `metadata/` are sent to Google Play.
-
-`ja-JP/` and `en-US/` contain the upload-ready Japanese and English assets. The current
-dimensions follow the
+The current dimensions follow the
 [Google Play preview asset requirements](https://support.google.com/googleplay/android-developer/answer/9866151)
 checked on 2026-08-30.
 
@@ -26,25 +23,25 @@ current widgets, and share images in both languages. English captures use "Cover
 
 ## Upload-ready files
 
-### Japanese (`ja-JP`)
+### Japanese (`metadata/ja-JP/images/`)
 
-- `ja-JP/feature-graphic.png`: 1024 x 500, 24-bit PNG without alpha.
-- `ja-JP/phone/01-display-time.png`: 外側と内側、どっちが多い？ (period and usage summary)
-- `ja-JP/phone/02-inner-apps.png`: 内側で使うアプリは？ (app usage selectors and top two apps)
-- `ja-JP/phone/03-per-opening.png`: 開いたら、何分使う？ (two longest inner-display uses)
-- `ja-JP/phone/04-detected-opens.png`: 1日に何回開いてる？ (detected-open trend)
-- `ja-JP/phone/05-widget.png`: ホーム画面でさっと確認 (wide and small widgets)
-- `ja-JP/phone/06-share-image.png`: 結果を画像でシェア (the generated share image)
+- `featureGraphic.png`: 1024 x 500, 24-bit PNG without alpha.
+- `phoneScreenshots/1.png`: 外側と内側、どっちが多い？ (period and usage summary)
+- `phoneScreenshots/2.png`: 内側で使うアプリは？ (app usage selectors and top two apps)
+- `phoneScreenshots/3.png`: 開いたら、何分使う？ (two longest inner-display uses)
+- `phoneScreenshots/4.png`: 1日に何回開いてる？ (detected-open trend)
+- `phoneScreenshots/5.png`: ホーム画面でさっと確認 (wide and small widgets)
+- `phoneScreenshots/6.png`: 結果を画像でシェア (the generated share image)
 
-### English (`en-US`)
+### English (`metadata/en-US/images/`)
 
-- `en-US/feature-graphic.png`: 1024 x 500, 24-bit PNG without alpha.
-- `en-US/phone/01-display-time.png`: Cover or inner display?
-- `en-US/phone/02-inner-apps.png`: Which apps get the inner display?
-- `en-US/phone/03-per-opening.png`: How long do you stay unfolded?
-- `en-US/phone/04-detected-opens.png`: How often do you unfold?
-- `en-US/phone/05-widget.png`: Check it from your home screen
-- `en-US/phone/06-share-image.png`: Share your summary image
+- `featureGraphic.png`: 1024 x 500, 24-bit PNG without alpha.
+- `phoneScreenshots/1.png`: Cover or inner display?
+- `phoneScreenshots/2.png`: Which apps get the inner display?
+- `phoneScreenshots/3.png`: How long do you stay unfolded?
+- `phoneScreenshots/4.png`: How often do you unfold?
+- `phoneScreenshots/5.png`: Check it from your home screen
+- `phoneScreenshots/6.png`: Share your summary image
 
 All phone screenshots are 1080 x 1920, 24-bit PNG without alpha. `generate-phone-screenshots.sh`
 also rebuilds `previews/ja-JP-phone-contact-sheet.png` and `previews/en-US-phone-contact-sheet.png`

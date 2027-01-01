@@ -126,7 +126,8 @@ periods, which the unit tests check.
 - `app/src/test/`: deterministic JVM tests.
 - `app/src/androidTest/`: database and Compose device tests.
 - `docs/`: product documentation.
-- `store-assets/google-play/`: Google Play listing copy and source assets.
+- `metadata/`: Google Play listing texts and images, and release notes.
+- `store-assets/google-play/`: sources of the listing images and wording rules.
 
 ## Technology
 

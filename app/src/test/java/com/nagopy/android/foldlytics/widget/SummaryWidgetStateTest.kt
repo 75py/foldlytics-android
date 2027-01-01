@@ -100,6 +100,14 @@ class SummaryWidgetStateTest {
     }
 
     @Test
+    fun equalInnerAndCoverTimeIsReady() {
+        val equal = summary(today).copy(innerMillis = 500, coverMillis = 500)
+        val state = state(WidgetPeriod.TODAY, listOf(equal))
+        assertEquals(WidgetStatus.READY, state.status)
+        assertEquals(0.5f, state.innerRatio)
+    }
+
+    @Test
     fun outerOnlyUsageIsARealZeroPercent() {
         val state = state(WidgetPeriod.TODAY, listOf(summary(today).copy(innerMillis = 0)))
         assertEquals(0f, state.innerRatio)
@@ -127,6 +135,37 @@ class SummaryWidgetStateTest {
     fun invalidOrMissingPeriodDefaultsToSevenDays() {
         assertEquals(WidgetPeriod.DAYS_7, WidgetPeriod.fromName(null))
         assertEquals(WidgetPeriod.DAYS_7, WidgetPeriod.fromName("invalid"))
+    }
+
+    @Test
+    fun syncFromTodayIsNotStaleAndEndsTheDataRangeToday() {
+        val state = state(WidgetPeriod.TODAY, listOf(summary(today)))
+        assertFalse(state.isStale)
+
+        val midnight = today.atStartOfDay(zone).toInstant().toEpochMilli()
+        val throughYesterday = buildSummaryWidgetState(
+            WidgetPeriod.DAYS_7, listOf(summary(today.minusDays(1))), midnight, midnight,
+            hasPermission = true, updateFailed = false, nowMillis = through, zoneId = zone,
+        )
+        assertEquals(today.minusDays(1), throughYesterday.dataRange?.endInclusive)
+    }
+
+    @Test
+    fun aFoldWithoutScreenTimeCountsAsRecordedEvidence() {
+        val unused = summary(today).copy(
+            innerMillis = 0, coverMillis = 0, openedCount = 0, closedCount = 0,
+        )
+        fun hasEvidence(summary: DailyPostureSummary) =
+            state(WidgetPeriod.TODAY, listOf(summary)).hasRecordedEvidence
+
+        assertFalse(hasEvidence(unused))
+        assertTrue(hasEvidence(unused.copy(openedCount = 1)))
+        assertTrue(hasEvidence(unused.copy(closedCount = 1)))
+    }
+
+    @Test
+    fun missingPermissionHidesTheRecordedDayCount() {
+        assertEquals(0, state(WidgetPeriod.DAYS_7, listOf(summary(today)), permission = false).recordedDayCount)
     }
 
     private fun state(

@@ -5,6 +5,7 @@ import com.nagopy.android.foldlytics.model.DisplayConfiguration
 import com.nagopy.android.foldlytics.model.DisplayPosture
 import com.nagopy.android.foldlytics.model.PostureCheckpoint
 import com.nagopy.android.foldlytics.model.PostureCheckpointSource
+import com.nagopy.android.foldlytics.model.PostureEventSource
 import com.nagopy.android.foldlytics.model.UnknownPostureReason
 import com.nagopy.android.foldlytics.model.UsageEventKind
 import com.nagopy.android.foldlytics.model.UsageRecord
@@ -1187,6 +1188,118 @@ class UsageAnalyzerTest {
         assertEquals(2, result.dailySummaries.size)
         assertEquals(60_000L, result.dailySummaries[0].coverMillis)
         assertEquals(60_000L, result.dailySummaries[1].coverMillis)
+    }
+
+    @Test
+    fun dailySummariesSplitEveryPostureAndCountEachDaysEvents() {
+        val day = 86_400_000L
+        val records = listOf(
+            record(0, UsageEventKind.SCREEN_INTERACTIVE),
+            record(0, UsageEventKind.KEYGUARD_HIDDEN),
+            record(0, UsageEventKind.ACTIVITY_RESUMED, "app.a", "A"),
+            // Until the first configuration the display is unknown.
+            record(1_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = cover),
+            record(3_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = inner),
+            record(7_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = cover),
+            record(8_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = inner),
+            record(9_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = null),
+            record(9_500, UsageEventKind.SCREEN_NON_INTERACTIVE),
+            record(day + 1_000, UsageEventKind.DEVICE_STARTUP),
+        )
+
+        val result = analyzer.analyze(
+            records = records,
+            rangeStartMillis = 0,
+            rangeEndMillis = day * 2,
+            calibration = calibration,
+            zoneId = ZoneOffset.UTC,
+            collectionGapStarts = listOf(day + 2_000),
+        )
+
+        val first = result.dailySummaries[0]
+        assertEquals(3_000L, first.coverMillis)
+        assertEquals(5_000L, first.innerMillis)
+        assertEquals(1_500L, first.excludedMillis)
+        assertEquals(2, first.openedCount)
+        assertEquals(1, first.closedCount)
+        assertEquals(1, first.evidenceGapCount)
+        // The restart and the collection gap.
+        assertEquals(2, result.dailySummaries[1].evidenceGapCount)
+
+        val dailyApp = result.dailyAppSummaries.single()
+        assertEquals(3_000L, dailyApp.coverMillis)
+        assertEquals(5_000L, dailyApp.innerMillis)
+        assertEquals(1_500L, dailyApp.excludedMillis)
+        assertEquals(8_000L, dailyApp.classifiedMillis)
+        assertEquals(9_500L, dailyApp.observedMillis)
+
+        val app = result.apps.single()
+        assertEquals(1_500L, app.excludedMillis)
+        assertEquals(9_500L, app.observedMillis)
+    }
+
+    @Test
+    fun restartAndCollectionGapRequireNewScreenAndKeyguardEvidence() {
+        val seed = listOf(
+            record(0, UsageEventKind.CONFIGURATION_CHANGED, configuration = cover),
+            record(0, UsageEventKind.SCREEN_INTERACTIVE),
+            record(0, UsageEventKind.KEYGUARD_HIDDEN),
+        )
+        val evidence = listOf(UsageEventKind.SCREEN_INTERACTIVE, UsageEventKind.KEYGUARD_HIDDEN)
+
+        evidence.forEach { onlyEvidence ->
+            val after = listOf(
+                record(3_000, UsageEventKind.CONFIGURATION_CHANGED, configuration = cover),
+                record(3_000, onlyEvidence),
+            )
+            val restarted = analyzer.analyze(
+                seed + record(2_000, UsageEventKind.DEVICE_STARTUP) + after, 0, 9_000, calibration,
+            )
+            val interrupted = analyzer.analyze(
+                seed + after, 0, 9_000, calibration, collectionGapStarts = listOf(2_000L),
+            )
+
+            assertEquals("restart, then $onlyEvidence", 2_000L, restarted.observedPostureMillis)
+            assertEquals("gap, then $onlyEvidence", 2_000L, interrupted.observedPostureMillis)
+        }
+    }
+
+    @Test
+    fun diagnosticEventsKeepTheirSource() {
+        val checkpoint = PostureCheckpoint(3_000, cover, PostureCheckpointSource.MANUAL_REFRESH)
+        val records = listOf(
+            record(1_000, UsageEventKind.DEVICE_SHUTDOWN),
+            record(2_000, UsageEventKind.DEVICE_STARTUP),
+        )
+
+        val events = analyzer.analyze(
+            records, 0, 9_000, calibration, checkpoints = listOf(checkpoint),
+        ).postureEvents
+
+        assertEquals(
+            listOf(
+                PostureEventSource.CHECKPOINT,
+                PostureEventSource.DEVICE_STARTUP,
+                PostureEventSource.DEVICE_SHUTDOWN,
+            ),
+            events.map { it.source },
+        )
+        assertEquals(PostureCheckpointSource.MANUAL_REFRESH, events.first().checkpointSource)
+    }
+
+    @Test
+    fun cancellationStopsALongReplay() {
+        val records = (0L until 5_000L).map { record(it, UsageEventKind.OTHER) }
+        var checks = 0
+
+        val result = runCatching {
+            analyzer.analyze(records, 0, 9_000, calibration) {
+                checks += 1
+                if (checks == 3) error("cancelled")
+            }
+        }
+
+        assertEquals("cancelled", result.exceptionOrNull()?.message)
     }
 
     private fun configuration(

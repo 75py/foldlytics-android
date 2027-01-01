@@ -23,8 +23,8 @@ class LongTermCsvWriterTest {
                 innerMillis = 3_000L,
                 excludedMillis = 1_000L,
                 openedCount = 2,
-                closedCount = 2,
-                evidenceGapCount = 0,
+                closedCount = 3,
+                evidenceGapCount = 4,
             )
         }.reversed()
         val output = StringBuilder()
@@ -33,8 +33,17 @@ class LongTermCsvWriterTest {
 
         val lines = output.lineSequence().filter(String::isNotEmpty).toList()
         assertEquals(1_096, lines.size)
-        assertTrue(lines[1].startsWith("\"2023-01-01\",\"Z\""))
         assertTrue(lines.last().startsWith("\"2025-12-30\",\"Z\""))
-        assertTrue(lines[1].contains(",4000,1000,0.750000,0.800000,2,2,0"))
+        assertEquals(
+            "date,zone_id,day_start_millis,day_end_millis,cover_millis,inner_millis," +
+                "classified_millis,excluded_millis,inner_ratio,posture_coverage_ratio," +
+                "opened_count,closed_count,evidence_gap_count",
+            lines[0],
+        )
+        assertEquals(
+            "\"2023-01-01\",\"Z\",1672531200000,1672617600000,1000,3000," +
+                "4000,1000,0.750000,0.800000,2,3,4",
+            lines[1],
+        )
     }
 }
