@@ -1,0 +1,25 @@
+How often do you actually unfold your phone?
+
+Foldlytics helps you look back at the time you spend on each display and the apps you use there. Discover how your foldable fits into your everyday life.
+
+■ How much do you use each display?
+See your cover and inner display time, the percentage spent on the inner display, and the number of detected opens.
+
+■ How long do you use the inner display after opening your phone?
+See how much time you spend using the inner display between opening and closing your phone. Review average and longest times, with app breakdowns for the longest sessions.
+
+■ Which apps do you use on each display?
+Find your most-used apps, ranked by usage time. See each app's cover and inner display percentages and which display you use it on more.
+
+■ Has your usage changed?
+Choose a preset period or your own date range to explore charts of your inner display share and detected opens over time.
+
+Share your usage summary as an image, or export daily totals for all your saved history as a CSV file.
+
+Your history stays on your device
+Foldlytics processes your usage history on your device and does not automatically send it to an external server. There are no ads or analytics SDKs. CSV export, summary image sharing, and diagnostic report sharing happen only when you choose them. Delete your saved history by clearing the app's data in Android settings or uninstalling the app.
+
+Before you start
+You need a compatible foldable device running Android 10 or later and Android Usage Access permission. Foldlytics reads records of which apps were displayed, screen and lock states, and related events. It updates your history periodically even while the app is closed.
+
+Open counts are detected from Android's records, so they may not capture every physical unfold. Per-opening statistics include sessions where both the opening and closing were detected within your chosen period. Sessions containing time with an uncertain usage state are left out of those statistics. Time with an unknown display is excluded from cover and inner display totals and percentages. Available records vary by device and Android version.
