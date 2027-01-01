@@ -2,6 +2,7 @@ package com.nagopy.android.foldlytics.model
 
 import java.time.LocalDate
 import java.time.ZoneOffset
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -116,6 +117,62 @@ class AnalysisPeriodAvailabilityTest {
                 recordEnd,
                 zoneId,
             ),
+        )
+    }
+
+    @Test
+    fun recordingThatEndsAtMidnightDoesNotCountTheNextDay() {
+        val start = dateMillis(LocalDate.of(2026, 1, 1))
+        // 89 recorded days.
+        val end = dateMillis(LocalDate.of(2026, 3, 31))
+
+        assertFalse(AnalysisPeriod.DAYS_90 in availableAnalysisPeriods(start, end, zoneId))
+        assertFalse(
+            isValidCustomAnalysisRange(
+                CustomAnalysisRange(start, dateMillis(LocalDate.of(2026, 4, 1))),
+                start,
+                end,
+                zoneId,
+            ),
+        )
+    }
+
+    @Test
+    fun rejectsEmptyReversedAndUnrecordedCustomRanges() {
+        val recordStart = dateMillis(LocalDate.of(2026, 1, 5))
+        val recordEnd = dateMillis(LocalDate.of(2026, 1, 20))
+        fun isValid(start: Int, end: Int, recordEndMillis: Long = recordEnd) =
+            isValidCustomAnalysisRange(
+                CustomAnalysisRange(
+                    dateMillis(LocalDate.of(2026, 1, start)),
+                    dateMillis(LocalDate.of(2026, 1, end)),
+                ),
+                recordStart,
+                recordEndMillis,
+                zoneId,
+            )
+
+        assertTrue(isValid(5, 10))
+        assertFalse("starts before the recording", isValid(4, 10))
+        assertFalse("empty", isValid(10, 10))
+        assertFalse("reversed", isValid(12, 10))
+        assertFalse("nothing recorded", isValid(5, 10, recordEndMillis = recordStart))
+        assertFalse(
+            AnalysisPeriod.CUSTOM in availableAnalysisPeriods(recordStart, recordStart, zoneId),
+        )
+    }
+
+    @Test
+    fun trendsAreShownOnlyForLongAndCustomPeriods() {
+        assertEquals(
+            listOf(
+                AnalysisPeriod.DAYS_7,
+                AnalysisPeriod.DAYS_30,
+                AnalysisPeriod.DAYS_90,
+                AnalysisPeriod.DAYS_365,
+                AnalysisPeriod.CUSTOM,
+            ),
+            AnalysisPeriod.entries.filter { it.showsTrends },
         )
     }
 

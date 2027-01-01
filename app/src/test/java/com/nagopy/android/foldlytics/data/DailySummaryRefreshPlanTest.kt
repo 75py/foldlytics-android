@@ -3,6 +3,7 @@ package com.nagopy.android.foldlytics.data
 import java.time.Instant
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DailySummaryRefreshPlanTest {
@@ -59,6 +60,29 @@ class DailySummaryRefreshPlanTest {
         )
 
         assertEquals(Instant.parse("2023-01-01T00:00:00Z").toEpochMilli(), result)
+    }
+
+    @Test
+    fun checkpointAtOrAfterTheSyncEndDoesNotMoveTheRebuildStart() {
+        val previousEnd = Instant.parse("2026-01-03T06:00:00Z").toEpochMilli()
+        val syncedThrough = Instant.parse("2026-01-03T12:00:00Z").toEpochMilli()
+        fun rebuildStart(earliestEvidence: Long) = chooseDailySummaryRebuildStart(
+            fullRebuild = false,
+            earliestEvidenceMillis = earliestEvidence,
+            previousAggregatedThroughMillis = previousEnd,
+            syncedThroughMillis = syncedThrough,
+            earliestDirtySourceMillis = syncedThrough,
+            checkpointChanged = true,
+            latestCheckpointMillis = syncedThrough,
+            zoneId = zoneId,
+        )
+
+        assertEquals(
+            Instant.parse("2026-01-03T00:00:00Z").toEpochMilli(),
+            rebuildStart(Instant.parse("2023-01-01T00:00:00Z").toEpochMilli()),
+        )
+        // Nothing was recorded before the end of the sync, so there is nothing to rebuild.
+        assertNull(rebuildStart(syncedThrough))
     }
 
     @Test
