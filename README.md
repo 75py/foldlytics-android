@@ -142,8 +142,10 @@ periods, which the unit tests check.
 ## No network access
 
 Foldlytics must not have the `INTERNET` permission, so it cannot connect to the network by itself.
-Libraries can add the permission without anyone noticing, so the acceptance tests run
-`scripts/check-forbidden-android-permissions.sh` on the release build and fail when it is there. The same check refuses `ACCESS_NETWORK_STATE` and `FOREGROUND_SERVICE`.
+Libraries can add the permission without anyone noticing, so the acceptance tests look at the permissions
+of the release build and fail when it is there (`forbidden-permissions` in `.github/workflows/acceptance.yml`, done by
+[android-acceptance](https://github.com/75py/android-acceptance)). The same check refuses `ACCESS_NETWORK_STATE` and `FOREGROUND_SERVICE`.
+CI runs `scripts/check-forbidden-android-permissions.sh` on the debug build too.
 Only the separate test app in `acceptance/` has it, to fold the emulator. That app is never published.
 
 ## Age signal (California)
