@@ -34,7 +34,6 @@ body {
 #head .bar { width: 14px; border-radius: 7px; background: #C44E00; flex: none; }
 #head h1 { font-weight: 700; font-size: 96px; line-height: 1.16; letter-spacing: .005em; }
 #head.en h1 { font-size: 88px; line-height: 1.1; letter-spacing: -.01em; }
-#head p { font-weight: 500; font-size: 40px; line-height: 1.4; color: #33456A; margin-top: 26px; }
 .layer { position: absolute; }
 /* White frame around a cropped app region. */
 .frame {
@@ -52,12 +51,12 @@ body {
 <div id="canvas">
   <div id="orbit"></div>
   <div id="ribbon"></div>
-  <div id="head"><div class="bar"></div><div><h1 id="headline"></h1><p id="sub"></p></div></div>
+  <div id="head"><div class="bar"></div><div><h1 id="headline"></h1></div></div>
   <div id="layers"></div>
 </div>
 <script>
 // slot = {
-//   locale: "ja" | "en", headline: [line, ...], sub: string, ribbon: url,
+//   locale: "ja" | "en", headline: [line, ...], ribbon: url,
 //   layers: [
 //     { type: "crop", src, srcWidth, regions: [[x, y, w, h], ...], scale, top, left?,
 //       radius, padding, background, cap? },
@@ -69,7 +68,6 @@ body {
 window.render = async (slot) => {
   document.getElementById("head").className = slot.locale;
   document.getElementById("headline").innerHTML = slot.headline.map(escapeHtml).join("<br>");
-  document.getElementById("sub").textContent = slot.sub;
   const ribbon = new Image();
   ribbon.src = slot.ribbon;
   await ribbon.decode();

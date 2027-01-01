@@ -10,8 +10,8 @@ The current dimensions follow the
 checked on 2026-08-30.
 
 The phone screenshots were redesigned on 2026-09-27: six Japanese and six English images,
-built by `generate-phone-screenshots.sh` from the raw captures. Each image has a two-line
-question headline with a one-line subtitle, and crops only the relevant app card at close to
+built by `generate-phone-screenshots.sh` from the raw captures. Each image has a
+two-line headline that names the feature, without a subtitle (changed on 2027-01-01), and crops only the relevant app card at close to
 its captured size instead of showing the full screen. Explanatory notes, the status bar and the
 drawer are left out. The background and the folded ribbon come from the feature graphic.
 
@@ -26,22 +26,22 @@ current widgets, and share images in both languages. English captures use "Cover
 ### Japanese (`metadata/ja-JP/images/`)
 
 - `featureGraphic.png`: 1024 x 500, 24-bit PNG without alpha.
-- `phoneScreenshots/1.png`: 外側と内側、どっちが多い？ (period and usage summary)
-- `phoneScreenshots/2.png`: 内側で使うアプリは？ (app usage selectors and top two apps)
-- `phoneScreenshots/3.png`: 開いたら、何分使う？ (two longest inner-display uses)
-- `phoneScreenshots/4.png`: 1日に何回開いてる？ (detected-open trend)
-- `phoneScreenshots/5.png`: ホーム画面でさっと確認 (wide and small widgets)
-- `phoneScreenshots/6.png`: 結果を画像でシェア (the generated share image)
+- `phoneScreenshots/1.png`: 外側と内側の利用時間 (period and usage summary)
+- `phoneScreenshots/2.png`: アプリごとの利用時間 (app usage selectors and top two apps)
+- `phoneScreenshots/3.png`: 開いてから閉じるまでの時間 (two longest inner-display uses)
+- `phoneScreenshots/4.png`: 開いた回数の推移 (detected-open trend)
+- `phoneScreenshots/5.png`: ホーム画面のウィジェット (wide and small widgets)
+- `phoneScreenshots/6.png`: 結果を画像で共有 (the generated share image)
 
 ### English (`metadata/en-US/images/`)
 
 - `featureGraphic.png`: 1024 x 500, 24-bit PNG without alpha.
-- `phoneScreenshots/1.png`: Cover or inner display?
-- `phoneScreenshots/2.png`: Which apps get the inner display?
-- `phoneScreenshots/3.png`: How long do you stay unfolded?
-- `phoneScreenshots/4.png`: How often do you unfold?
-- `phoneScreenshots/5.png`: Check it from your home screen
-- `phoneScreenshots/6.png`: Share your summary image
+- `phoneScreenshots/1.png`: Cover and inner display time
+- `phoneScreenshots/2.png`: Usage time by app
+- `phoneScreenshots/3.png`: Time from open to close
+- `phoneScreenshots/4.png`: Number of opens over time
+- `phoneScreenshots/5.png`: Home screen widgets
+- `phoneScreenshots/6.png`: Share results as an image
 
 All phone screenshots are 1080 x 1920, 24-bit PNG without alpha. `generate-phone-screenshots.sh`
 also rebuilds `previews/ja-JP-phone-contact-sheet.png` and `previews/en-US-phone-contact-sheet.png`
@@ -178,7 +178,7 @@ Console.
 
 - 0-4 s: a folding phone opens from the cover display to the inner display with the listing
   question as the headline.
-- 4-26 s: the six phone screenshot slots, 3.7 s each, with the same headlines, subtitles and crop
+- 4-26 s: the six phone screenshot slots, 3.7 s each, with the same headlines and crop
   regions as the upload-ready screenshots. The summary scene redraws its donut. Each scene fades
   out before the next one enters, so consecutive headlines never overlap; the accent bar stays.
 - 26-30 s: the ribbon, app icon, name, tagline and on-device/no-ads chips.

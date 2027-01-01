@@ -28,7 +28,6 @@ body { font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", sans-se
 .head h1 { font-weight: 700; font-size: 96px; line-height: 1.16; letter-spacing: .005em; }
 .head h1 span { display: block; }
 .head.en h1 { font-size: 88px; line-height: 1.1; letter-spacing: -.01em; }
-.head p { font-weight: 500; font-size: 40px; line-height: 1.4; color: #33456A; margin-top: 26px; }
 .layer { position: absolute; transform-origin: 50% 0; }
 .frame { padding: 12px; background: #fff;
   box-shadow: 0 34px 80px rgba(16,33,60,.26), 0 6px 18px rgba(16,33,60,.10); }
@@ -180,11 +179,11 @@ window.setup = async (data) => {
   const root = $("scenes");
   data.slots.forEach((slot) => {
     const sc = document.createElement("div"); sc.className = "scene";
-    sc.innerHTML = `<div class="head ${data.locale}"><div class="bar"></div><div><h1>${slot.headline.map((l) => `<span>${esc(l)}</span>`).join("")}</h1><p>${esc(slot.sub)}</p></div></div>`;
+    sc.innerHTML = `<div class="head ${data.locale}"><div class="bar"></div><div><h1>${slot.headline.map((l) => `<span>${esc(l)}</span>`).join("")}</h1></div></div>`;
     const layers = slot.layers.map(buildLayer);
     layers.forEach((l) => sc.appendChild(l));
     root.appendChild(sc);
-    scenes.push({ el: sc, layers, lines: [...sc.querySelectorAll("h1 span")], sub: sc.querySelector("p"), bar: sc.querySelector(".bar") });
+    scenes.push({ el: sc, layers, lines: [...sc.querySelectorAll("h1 span")], bar: sc.querySelector(".bar") });
   });
   await Promise.all([...document.images].map((i) => i.decode()));
   const pre = new Image(); pre.src = data.ribbon; await pre.decode();
@@ -233,9 +232,6 @@ window.render = (t) => {
       l.style.opacity = q * (1 - out);
       l.style.transform = `translateX(${(1 - q) * 60 - out * 40}px)`;
     });
-    const q = eo(lin(t, a + .3, a + .85));
-    s.sub.style.opacity = q * (1 - out);
-    s.sub.style.transform = `translate(${-out * 40}px, ${(1 - q) * 24}px)`;
     s.layers.forEach((l, i) => {
       const st = a + .12 + .3 * i, e = eo(lin(t, st, st + .75));
       const drift = 1 + .025 * eio(lin(t, st + .75, b));

@@ -36,14 +36,14 @@ Google Playに掲載する文章を書くときの決まりと、画像用の短
 折りたたみスマホ、どのくらい開いて使っていますか？
 ```
 
-スクリーンショット見出し（見出し / サブ行）:
+スクリーンショット見出し（機能名をそのまま書く。サブ行は付けない）:
 
-1. `外側と内側、どっちが多い？` / `折りたたみスマホの使い方を記録`
-2. `内側で使うアプリは？` / `アプリごとに外側・内側の時間を比較`
-3. `開いたら、何分使う？` / `長く使った回は、アプリの内訳まで`
-4. `1日に何回開いてる？` / `検出した「開いた」回数の推移`
-5. `ホーム画面でさっと確認` / `ウィジェットで内側の割合をチェック`
-6. `結果を画像でシェア` / `共有は自分で操作したときだけ`
+1. `外側と内側の利用時間`
+2. `アプリごとの利用時間`
+3. `開いてから閉じるまでの時間`
+4. `開いた回数の推移`
+5. `ホーム画面のウィジェット`
+6. `結果を画像で共有`
 
 ## English (en-US)
 
@@ -55,14 +55,14 @@ Feature graphic candidate:
 How much do you use the inner display?
 ```
 
-Screenshot headlines (headline / subtitle):
+Screenshot headlines (plain names of the features, no subtitle):
 
-1. `Cover or inner display?` / `See how you really use your foldable`
-2. `Which apps get the inner display?` / `Compare cover and inner time by app`
-3. `How long do you stay unfolded?` / `App breakdowns for your longest sessions`
-4. `How often do you unfold?` / `Detected opens over time`
-5. `Check it from your home screen` / `See your inner display share in a widget`
-6. `Share your summary image` / `Only when you choose to share`
+1. `Cover and inner display time`
+2. `Usage time by app`
+3. `Time from open to close`
+4. `Number of opens over time`
+5. `Home screen widgets`
+6. `Share results as an image`
 
 ## 表現上の統一ルール
 

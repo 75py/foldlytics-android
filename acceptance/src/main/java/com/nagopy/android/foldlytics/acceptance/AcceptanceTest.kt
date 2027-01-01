@@ -502,8 +502,16 @@ class AcceptanceTest {
             )
             Thread.sleep(POLL)
         }
-        // Closing can turn the screen off.
-        device.wakeUp()
+        // Closing can turn the screen off, sometimes a moment after the display has changed.
+        var awakeSince = System.currentTimeMillis()
+        while (System.currentTimeMillis() - awakeSince < SETTLE) {
+            if (!device.isScreenOn) {
+                assertTrue("The screen stays off after $command", System.currentTimeMillis() < end)
+                device.wakeUp()
+                awakeSince = System.currentTimeMillis()
+            }
+            Thread.sleep(POLL)
+        }
         device.executeShellCommand("wm dismiss-keyguard")
         device.waitForIdle()
     }
