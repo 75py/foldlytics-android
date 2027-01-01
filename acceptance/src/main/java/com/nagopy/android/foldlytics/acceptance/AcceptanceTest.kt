@@ -300,7 +300,15 @@ class AcceptanceTest {
                 device.setOrientationNatural()
                 fold()
             },
-            "japanese" to { setLanguage("ja-JP") },
+            // Wide like the inner display, but not even half as high.
+            "folded-landscape" to {
+                device.setOrientationLandscape()
+                waitForLandscape()
+            },
+            "japanese" to {
+                device.setOrientationNatural()
+                setLanguage("ja-JP")
+            },
         )
         for ((name, change) in changes) {
             change()
@@ -593,6 +601,19 @@ class AcceptanceTest {
         if (!device.hasObject(By.text("Pixel Launcher isn't responding"))) return
         device.findObject(By.text("Wait"))?.click()
         device.waitForIdle()
+    }
+
+    private fun waitForLandscape() {
+        val end = System.currentTimeMillis() + TIMEOUT
+        while (System.currentTimeMillis() < end) {
+            try {
+                if (find(By.pkg(APP).depth(0)).visibleBounds.run { width() > height() }) return
+            } catch (_: StaleObjectException) {
+                // The app is being drawn again for the new orientation.
+            }
+            Thread.sleep(POLL)
+        }
+        throw AssertionError("The app did not turn to landscape")
     }
 
     private fun find(selector: BySelector): UiObject2 {
