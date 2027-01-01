@@ -5,7 +5,7 @@ An Android app that shows how long a foldable phone is used on each display. REA
 ## Rules
 
 - **No `INTERNET` permission in the published app.** This matters most, because libraries can add it without anyone noticing. CI also refuses `ACCESS_NETWORK_STATE` and `FOREGROUND_SERVICE`. Only the test app in `acceptance/` has network access. If a library needs it, do without the library.
-- **Usage data stays on the device.** Add no telemetry, no new exported component and no wider permission unless 75py asked for it. Never commit usage data or reports from a real device.
+- **Usage data stays on the device.** Add no telemetry, no new exported component and no wider permission unless the task asks for it. Never commit usage data or reports from a real device.
 - **A change to a screen or a feature includes its acceptance test and its row in `acceptance/CHECKLIST.md`** (in Japanese). CI checks that both name the same tests.
 - **A change to logic includes a unit test** that fails without the change. There is no coverage target, so do not add tests that only repeat the code.
 - **The age signal changes nothing in the app.** The answer is thrown away. Do not store, send, show or branch on it. README has the reason and the place.
@@ -14,7 +14,6 @@ An Android app that shows how long a foldable phone is used on each display. REA
 - **Texts that users read are short and plain**, in Japanese and English: name the feature, then stop. No slogans, and no explanation of what the screen already shows.
 - **Releases are made outside this repository.** Do not create tags or GitHub Releases, and do not add signing keys or publishing steps.
 - **GitHub Actions are pinned to a commit hash**, with the version in a comment. Keep that for new ones.
-- **This repository is public.** Call the maintainer 75py. Leave out other personal names, email addresses, and the names and contents of private repositories, also in commits and pull requests.
 
 ## Good to know
 
@@ -37,9 +36,8 @@ Run what fits the change. A change to documents alone needs no Gradle run. The a
 
 ## Commits and pull requests
 
-- Commit subjects are short English imperatives. Titles and bodies of pull requests are in Japanese, and so are replies to 75py.
+- Commit subjects are short English imperatives. Titles and bodies of pull requests are in Japanese.
 - In the body, say what changes for users, what you checked and how, and what nobody has checked yet, such as a real device. For a changed screen, add pictures from before and after.
-- Finish the work up to a pull request that is ready to read, without asking about steps that can be undone. Merging, releasing and replying to other people's issues are up to 75py.
 
 ## Code Review Rules
 
