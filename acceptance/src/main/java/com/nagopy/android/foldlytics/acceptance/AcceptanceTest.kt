@@ -333,7 +333,8 @@ class AcceptanceTest {
         tap(By.text(WIDGET))
         screenshot("picker")
         if (Build.VERSION.SDK_INT >= 31) {
-            tap(By.text("Add"))
+            // The button shows "Add", but since Android 17 it only has this description.
+            tap(By.desc("Add $WIDGET widget"))
         } else {
             val from = find(By.text(WIDGET)).visibleCenter
             device.executeShellCommand("input draganddrop ${from.x} ${from.y} ${device.displayWidth / 2} ${device.displayHeight / 2} 2000")
