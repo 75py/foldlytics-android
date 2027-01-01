@@ -21,7 +21,7 @@ An Android app that shows how long a foldable phone is used on each display. REA
 - Daily summaries are cached. When the rules of the aggregation change, raise `AGGREGATION_VERSION`, or old days keep the old numbers.
 - When the database changes, raise its version, add a migration and commit the new schema in `app/schemas/`. People have months of history that Android itself no longer has.
 - `connectedDebugAndroidTest` can delete the data of the app. Use an emulator, never a phone with real history.
-- `store-assets/google-play/README.md` describes the store page and how its pictures are made.
+- `metadata/<language>/` holds the texts and images of the store page. `store-assets/google-play/README.md` describes how they are made.
 - README.md, `docs/CONCEPT.md` and `docs/MEASUREMENT.md` each have a Japanese version (`-ja`). Change both.
 
 ## Check your work
