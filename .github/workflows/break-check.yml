@@ -9,8 +9,6 @@ on:
       breaks:
         description: '"needed" for what the branch changes, "all", or ids with commas between them'
         default: needed
-  push:
-    branches: [claude/project-thread-16tu48]
 
 permissions:
   contents: read
@@ -32,7 +30,7 @@ jobs:
       - id: breaks
         uses: 75py/android-acceptance/breaks@439dbbfddea6411f579f6b6d2b90cc973b75b1ad # main
         with:
-          list: ${{ inputs.breaks || 'widget-dead,records-lost' }}
+          list: ${{ inputs.breaks }}
 
   acceptance:
     needs: list
