@@ -6,3 +6,5 @@ rules:
       - acceptance.yml
       - acceptance-oldest.yml
       - update.yml
+      - device-tests.yml
+      - break-check.yml

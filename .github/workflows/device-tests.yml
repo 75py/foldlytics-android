@@ -10,7 +10,7 @@ on:
       - '*.kts'
       - .github/workflows/device-tests.yml
   push:
-    branches: [main, claude/project-thread-16tu48]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,6 @@ jobs:
       fail-fast: false
       matrix:
         api: ['37.0']
-        broken: ["yes"]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -38,15 +37,10 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - if: matrix.broken == 'yes'
-        run: |
-          sed -i 's/1546300800000/0/g' app/src/main/java/com/nagopy/android/foldlytics/data/*.kt
-          sed -i 's/get() = periodSummary == null \&\& (isLoading || isAnalysisLoading)/get() = false/' app/src/main/java/com/nagopy/android/foldlytics/MainUiState.kt
-          git diff --stat; git diff | grep '^[+-]'
       - name: Build
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --console=plain
       - name: Run the tests
-        uses: 75py/android-acceptance/emulator@267b3992786b7d0c1f32f0fa74dc32186246fa7d # main
+        uses: 75py/android-acceptance/emulator@439dbbfddea6411f579f6b6d2b90cc973b75b1ad # main
         with:
           android-api: ${{ matrix.api }}
           run: ./gradlew :app:connectedDebugAndroidTest --continue --console=plain
