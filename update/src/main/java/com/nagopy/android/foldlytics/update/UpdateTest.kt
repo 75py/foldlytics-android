@@ -11,6 +11,7 @@ import androidx.test.uiautomator.Until
 import java.util.regex.Pattern
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -44,15 +45,19 @@ class UpdateTest : UpdateDevice() {
         val openings = openings()
         assertTrue("Nothing was recorded on the inner display: $openings", openings.any { it > 0 })
         screenshot("before")
-        openApp()
-        val range = find(RECORDED_RANGE).text.substringBefore('–')
 
+        // Without the access nothing new is recorded, so the times can be compared.
         shell("appops set $APP GET_USAGE_STATS default")
+        openApp()
+        find(By.text("Showing saved data. Usage access is required to sync new data."))
+        val range = find(RECORDED_RANGE).text.substringBefore('–')
+        val times = scrollTo(By.desc(USED_ON_COVER)).contentDescription
+
         update()
         openApp()
         find(By.text("Showing saved data. Usage access is required to sync new data."))
         assertEquals("The records start at another time", range, find(RECORDED_RANGE).text.substringBefore('–'))
-        scrollTo(By.desc(USED_ON_COVER))
+        assertEquals("Other times on the displays", times, scrollTo(By.desc(USED_ON_COVER)).contentDescription)
         screenshot("after")
         openApp()
         assertEquals("Other uses of the inner display", openings, openings())
@@ -97,15 +102,33 @@ class UpdateTest : UpdateDevice() {
         unfold()
         scrollTo(By.text("Record inner")).click()
         scrollUpTo(By.text("Device-specific saved values"))
+        fold()
+        openApp()
+        val saved = savedDisplays()
+        assertNotEquals("Both displays are the same", saved.first(), saved.last())
         screenshot("before")
 
-        fold()
         goHome()
         update()
         openApp()
+        assertEquals("Other displays are saved", saved, savedDisplays())
+        screenshot("after")
+        openApp()
         openFoldDetection()
         find(By.text("Device-specific saved values"))
-        screenshot("after")
+    }
+
+    /** The sizes of the cover and the inner display that the app has saved. */
+    private fun savedDisplays(): List<String> {
+        tap(By.desc("Open menu"))
+        tap(By.text("Posture diagnostics"))
+        return listOf("Cover calibration", "Inner calibration").map { label ->
+            scrollTo(By.text(label))
+            val texts = device.findObjects(By.pkg(APP).text(Pattern.compile(".+"))).map { it.text }
+            val value = texts[texts.indexOf(label) + 1]
+            assertTrue("$label is $value", "dp / orientation=" in value)
+            value
+        }
     }
 
     private fun openFoldDetection() {

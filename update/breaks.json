@@ -40,5 +40,19 @@
     "getSharedPreferences(\"calibration\""
    ]
   ]
+ },
+ {
+  "id": "saved-display-changed",
+  "what": "記録した画面の密度を保存する名前が変わり、更新すると値が変わる",
+  "expect": [
+   "savedDisplaysStay"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/data/CalibrationStore.kt",
+    "getInt(\"${prefix}_density\"",
+    "getInt(\"${prefix}_dpi\""
+   ]
+  ]
  }
 ]
