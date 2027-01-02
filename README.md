@@ -115,6 +115,23 @@ If you change a screen or a feature, change its test and CHECKLIST.md in the sam
 device, the background sync every six hours, a real age signal response, and the calculation over long
 periods, which the unit tests check.
 
+## Guardrails
+
+[Guardrails](.github/workflows/guardrails.yml) checks every pull request for things that a review can miss.
+It runs once a week as well, because vulnerabilities are also found in libraries that did not change.
+
+| It fails when | What to do |
+| --- | --- |
+| The permissions, or the screens and services of the release build, differ from [release-manifest.xml](app/release-manifest.xml) | If that is intended, build with `./gradlew :app:assembleRelease`, then run `scripts/check-release-manifest.sh --update` |
+| The app contains a library or a version that is not in [gradle.lockfile](app/gradle.lockfile) | If that is intended, run `./gradlew :app:dependencies --configuration releaseRuntimeClasspath --write-locks` |
+| A library of the app has a [known vulnerability](https://osv.dev) | Update the library |
+| Android lint finds a security problem in the code | Fix the code |
+| Gradle itself, or the file that starts it, is not the one that Gradle published | Update Gradle with `./gradlew wrapper --gradle-version <version> --gradle-distribution-sha256-sum <checksum>`, and take the checksum from [the list by Gradle](https://gradle.org/release-checksums/) |
+| [zizmor](https://docs.zizmor.sh/audits/) finds a risky setting in GitHub Actions or Dependabot | Fix the setting |
+
+Commit the updated file with the change that needs it, and say in the pull request why it changed.
+The checks do not look at the tools that build the app, such as Gradle plugins.
+
 ## Project structure
 
 - `app/src/main/java/com/nagopy/android/foldlytics/`: activity, application,

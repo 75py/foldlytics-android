@@ -86,6 +86,23 @@ Application IDは`com.nagopy.android.foldlytics.debug`、公開版は
 端末内データを消去する可能性があります。履歴を蓄積している端末では実行せず、
 エミュレーターまたはテスト専用端末を使用してください。
 
+## 自動チェック
+
+レビューで見落としやすい点を、[Guardrails](.github/workflows/guardrails.yml)がPRのたびに確かめます。
+ライブラリの弱点はあとから見つかることもあるので、週に1回も動きます。
+
+| 失敗するとき | 対応 |
+| --- | --- |
+| リリースビルドの権限や、画面・サービスが、[release-manifest.xml](app/release-manifest.xml)と違う | 意図した変更なら、`./gradlew :app:assembleRelease` でビルドしてから `scripts/check-release-manifest.sh --update` を実行する |
+| [gradle.lockfile](app/gradle.lockfile)にないライブラリや版がアプリに入る | 意図した変更なら、`./gradlew :app:dependencies --configuration releaseRuntimeClasspath --write-locks` を実行する |
+| アプリのライブラリに[既知の弱点](https://osv.dev)がある | ライブラリを更新する |
+| Android lintがコードにセキュリティの問題を見つけた | コードを直す |
+| Gradle本体か、それを起動するファイルが、Gradleの公開したものと違う | `./gradlew wrapper --gradle-version <version> --gradle-distribution-sha256-sum <checksum>` で更新する。値は[Gradleの一覧](https://gradle.org/release-checksums/)から取る |
+| [zizmor](https://docs.zizmor.sh/audits/)がGitHub ActionsやDependabotに危ない設定を見つけた | 設定を直す |
+
+更新したファイルは、それが必要になった変更と一緒にコミットし、PRに理由を書いてください。
+Gradleのプラグインなど、アプリをビルドする道具は対象外です。
+
 ## 主な構成
 
 - `app/src/main/java/com/nagopy/android/foldlytics/`：Activity、Application、ViewModel。
