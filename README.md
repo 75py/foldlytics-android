@@ -157,7 +157,8 @@ The checks do not look at the tools that build the app, such as Gradle plugins.
 - `model/`: immutable domain values and period rules.
 - `ui/`: Jetpack Compose home, charts, calibration, and diagnostics.
 - `app/src/test/`: deterministic JVM tests.
-- `app/src/androidTest/`: database and Compose device tests.
+- `app/src/androidTest/`: database and Compose device tests. [GitHub Actions](.github/workflows/device-tests.yml) runs
+  them on an emulator when the app changes.
 - `docs/`: product documentation.
 - `metadata/`: Google Play listing texts and images, and release notes.
 - `store-assets/google-play/`: sources of the listing images and wording rules.

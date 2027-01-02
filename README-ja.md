@@ -125,7 +125,7 @@ Gradleのプラグインなど、アプリをビルドする道具は対象外�
 - `model/`：不変のドメイン値と期間選択ルール。
 - `ui/`：Composeのホーム、グラフ、校正、診断画面。
 - `app/src/test/`：再現性のあるJVMテスト。
-- `app/src/androidTest/`：データベースとComposeの実機テスト。
+- `app/src/androidTest/`：データベースとComposeの実機テスト。アプリを変えると、[GitHub Actions](.github/workflows/device-tests.yml)がエミュレーターで動かします。
 - `docs/`：プロダクト文書。
 - `metadata/`：Google Playに掲載する文章と画像、リリースノート。
 - `store-assets/google-play/`：掲載する画像のソースと、文章の決まり。
