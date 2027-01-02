@@ -1,0 +1,58 @@
+[
+ {
+  "id": "records-lost",
+  "what": "データベースのファイル名が変わり、更新するとこれまでの記録が消える",
+  "expect": [
+   "recordsStay"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/data/FoldlyticsDatabase.kt",
+    "\"foldlytics.db\",",
+    "\"records.db\","
+   ]
+  ]
+ },
+ {
+  "id": "widget-period-lost",
+  "what": "ウィジェットの期間の保存の名前が変わり、更新すると7日に戻る",
+  "expect": [
+   "widgetItsPeriodAndThePermissionStay"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/widget/SummaryWidgetPreferences.kt",
+    "getSharedPreferences(\"summary_widgets\"",
+    "getSharedPreferences(\"widgets\""
+   ]
+  ]
+ },
+ {
+  "id": "saved-displays-lost",
+  "what": "記録した画面の保存の名前が変わり、更新すると自動の判定に戻る",
+  "expect": [
+   "savedDisplaysStay"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/data/CalibrationStore.kt",
+    "getSharedPreferences(\"display_calibration\"",
+    "getSharedPreferences(\"calibration\""
+   ]
+  ]
+ },
+ {
+  "id": "saved-display-changed",
+  "what": "記録した画面の密度を保存する名前が変わり、更新すると値が変わる",
+  "expect": [
+   "savedDisplaysStay"
+  ],
+  "edits": [
+   [
+    "app/src/main/java/com/nagopy/android/foldlytics/data/CalibrationStore.kt",
+    "getInt(\"${prefix}_density\"",
+    "getInt(\"${prefix}_dpi\""
+   ]
+  ]
+ }
+]

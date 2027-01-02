@@ -86,6 +86,21 @@ Application IDは`com.nagopy.android.foldlytics.debug`、公開版は
 端末内データを消去する可能性があります。履歴を蓄積している端末では実行せず、
 エミュレーターまたはテスト専用端末を使用してください。
 
+## 更新の試験
+
+`update/`は、新規インストールではわからないこと、つまり、公開中の版を使っている人がアプリを更新しても
+何も失われないことを確かめます。公開中の版を入れて、人と同じ操作で設定し、その上に新しい版を入れて、
+記録した利用状況、ウィジェットとその期間、使用状況へのアクセス、保存した画面の値を見ます。
+[GitHub Actions](.github/workflows/update.yml)が、PRのたびと`main`で動かします。結果は
+[acceptance-results-update](https://github.com/75py/foldlytics-android/tree/acceptance-results-update)
+ブランチに、残るべきものの一覧は[CHECKLIST.md](update/CHECKLIST.md)にあります。
+
+どちらの版もソースからビルドし、**同じ試験用の鍵**で署名します。Google Playが配るファイルと、
+本物の鍵での更新は、ここでは試験していません。
+
+新しい版を公開したら、ワークフローの`update-from`をそのタグに上げてください。新しく何かを保存する
+ときは、同じPRで、この試験とCHECKLIST.mdにも足してください。
+
 ## 自動チェック
 
 レビューで見落としやすい点を、[Guardrails](.github/workflows/guardrails.yml)がPRのたびに確かめます。
