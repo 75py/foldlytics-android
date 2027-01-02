@@ -40,7 +40,7 @@ jobs:
       - name: Build
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --console=plain
       - name: Run the tests
-        uses: 75py/android-acceptance/emulator@439dbbfddea6411f579f6b6d2b90cc973b75b1ad # main
+        uses: 75py/android-acceptance/emulator@decbfd77a6c66f9032be6a58e9c9674f0154eddf # main
         with:
           android-api: ${{ matrix.api }}
           run: ./gradlew :app:connectedDebugAndroidTest --continue --console=plain
