@@ -115,6 +115,22 @@ If you change a screen or a feature, change its test and CHECKLIST.md in the sam
 device, the background sync every six hours, a real age signal response, and the calculation over long
 periods, which the unit tests check.
 
+## Tests of an update
+
+`update/` checks what a fresh install cannot show: that nothing is lost when someone who uses the
+published version updates the app. It installs the published version, sets it up the way a person does,
+installs the new version over it, and looks at the recorded uses, the widget with its period, the usage
+access and the saved displays. [GitHub Actions](.github/workflows/update.yml) runs it for every pull
+request and for `main`. The results are in the
+[acceptance-results-update](https://github.com/75py/foldlytics-android/tree/acceptance-results-update)
+branch, and [CHECKLIST.md](update/CHECKLIST.md) (in Japanese) lists what should stay.
+
+Both versions are built from source and signed with **the same test key**. The files that Google Play
+delivers, and an update with the real key, are not tested here.
+
+After a new version is published, raise `update-from` in the workflow to its tag. If you save something
+new, add it to these tests and to CHECKLIST.md in the same pull request.
+
 ## Guardrails
 
 [Guardrails](.github/workflows/guardrails.yml) checks every pull request for things that a review can miss.
@@ -163,7 +179,7 @@ Libraries can add the permission without anyone noticing, so the acceptance test
 of the release build and fail when it is there (`forbidden-permissions` in `.github/workflows/acceptance.yml`, done by
 [android-acceptance](https://github.com/75py/android-acceptance)). The same check refuses `ACCESS_NETWORK_STATE` and `FOREGROUND_SERVICE`.
 CI runs `scripts/check-forbidden-android-permissions.sh` on the debug build too.
-Only the separate test app in `acceptance/` has it, to fold the emulator. That app is never published.
+Only the separate test apps in `acceptance/` and `update/` have it, to fold the emulator. They are never published.
 
 ## Age signal (California)
 
